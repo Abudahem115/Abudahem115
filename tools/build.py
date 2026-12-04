@@ -1,28 +1,35 @@
-"""Builds every graphic in Abudahem115's GitHub profile README
-using the exact Victor Studios visual system (palette, layout, animations, icons).
+"""Builds every graphic in Abudahem115's GitHub profile README.
 
-Run: python tools/build.py
+Each SVG is self-contained: fonts (Geist, GeistMono, Oxanium) are subsetted and
+embedded as WOFF data URIs, and images are inlined via Pillow, so nothing breaks
+when GitHub proxies the file. Run: .venv/Scripts/python.exe tools/build.py
 Outputs go to assets/dark and assets/light (hero.svg and cta.svg are shared).
 """
 
-from html import escape
-from pathlib import Path
+import base64
+import io
+import logging
+import os
 import re
-import textwrap
+from html import escape
 
-ROOT = Path(__file__).resolve().parent.parent
-TOOLS = ROOT / "tools"
-OUT = ROOT / "assets"
-DARK_DIR = OUT / "dark"
-LIGHT_DIR = OUT / "light"
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from PIL import Image
 
-for d in (OUT, DARK_DIR, LIGHT_DIR):
-    d.mkdir(parents=True, exist_ok=True)
+logging.getLogger("fontTools").setLevel(logging.ERROR)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.join(ROOT, "tools")
+MEDIA = os.path.join(TOOLS, "media")
+OUT = os.path.join(ROOT, "assets")
 
 # Victor Studios palette
 ORANGE = "#ff6a00"
 INK = "#0b0c10"
 CREAM = "#f7f0dc"
+INDIGO = "#2a1b72"
 INDIGO_DEEP = "#1e1670"
 PINK = "#f472b6"
 VIOLET = "#a855f7"
@@ -53,9 +60,139 @@ THEMES = {
     ),
 }
 
-SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-MONO = "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-DISPLAY = "'Oxanium', 'Inter', 'Segoe UI', sans-serif"
+# ---------------------------------------------------------------- fonts
+
+FONT_SRC = {
+    "geist": os.path.join(TOOLS, "fonts", "Geist.ttf"),
+    "mono": os.path.join(TOOLS, "fonts", "GeistMono.ttf"),
+    "oxanium": os.path.join(TOOLS, "fonts", "Oxanium.ttf"),
+}
+_static = {}
+
+
+def static_font(key, weight):
+    k = (key, weight)
+    if k not in _static:
+        f = TTFont(FONT_SRC[key])
+        _static[k] = instancer.instantiateVariableFont(f, {"wght": weight})
+    return _static[k]
+
+
+def text_width(s, key, weight, size, spacing=0.0):
+    f = static_font(key, weight)
+    cmap = f.getBestCmap()
+    hmtx = f["hmtx"]
+    upm = f["head"].unitsPerEm
+    w = 0
+    for ch in s:
+        g = cmap.get(ord(ch))
+        w += hmtx[g][0] if g else upm * 0.5
+    return w * size / upm + spacing * len(s)
+
+
+def font_face(key, weight, family, chars):
+    f = static_font(key, weight)
+    buf = io.BytesIO()
+    f.save(buf)
+    buf.seek(0)
+    sub = TTFont(buf)
+    opts = subset.Options()
+    opts.flavor = "woff"
+    opts.layout_features = ["kern", "liga"]
+    s = subset.Subsetter(opts)
+    s.populate(text="".join(sorted(set(chars))) + " ")
+    s.subset(sub)
+    out = io.BytesIO()
+    sub.flavor = "woff"
+    sub.save(out)
+    b64 = base64.b64encode(out.getvalue()).decode()
+    return f"@font-face{{font-family:'{family}';src:url(data:font/woff;base64,{b64}) format('woff');}}"
+
+
+FAMILIES = {
+    "G4": ("geist", 400),
+    "G5": ("geist", 500),
+    "G6": ("geist", 600),
+    "G8": ("geist", 800),
+    "M5": ("mono", 500),
+    "X7": ("oxanium", 700),
+}
+
+
+class Svg:
+    """Collects text per font family so only the used glyphs get embedded."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.parts = []
+        self.defs = []
+        self.css = []
+        self.used = {}
+
+    def add(self, s):
+        self.parts.append(s)
+
+    def text(self, x, y, s, fam, size, fill, anchor="start", spacing=0, extra="", cls=""):
+        self.used.setdefault(fam, set()).update(s)
+        ls = f' letter-spacing="{spacing}"' if spacing else ""
+        c = f' class="{cls}"' if cls else ""
+        self.add(
+            f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" fill="{fill}" '
+            f'text-anchor="{anchor}"{ls}{c} {extra}>{escape(s)}</text>'
+        )
+
+    def render(self):
+        faces = "".join(font_face(*FAMILIES[f], f, chars) for f, chars in self.used.items())
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
+            f'<defs><style>{faces}{"".join(self.css)}</style>{"".join(self.defs)}</defs>'
+            f'{"".join(self.parts)}</svg>'
+        )
+
+
+def save(svg, *path):
+    p = os.path.join(OUT, *path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    data = svg.render() if isinstance(svg, Svg) else svg
+    with open(p, "w", encoding="utf-8") as fh:
+        fh.write(data)
+    return len(data)
+
+
+# ---------------------------------------------------------------- images & icons
+
+
+def img_uri(path, w, h=None, crop=None, fmt="JPEG", q=82, cover=True):
+    im = Image.open(path)
+    im = im.convert("RGBA" if fmt in ("PNG", "WEBP") else "RGB")
+    if crop:
+        im = im.crop(crop)
+    if h:
+        if cover:
+            sc = max(w / im.width, h / im.height)
+            im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+            l, t = (im.width - w) // 2, 0
+            im = im.crop((l, t, l + w, t + h))
+        else:
+            im.thumbnail((w, h), Image.LANCZOS)
+    else:
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, fmt, quality=q, method=6) if fmt == "WEBP" else im.save(buf, fmt, quality=q, optimize=True)
+    mime = {"JPEG": "jpeg", "PNG": "png", "WEBP": "webp"}[fmt]
+    return f"data:image/{mime};base64,{base64.b64encode(buf.getvalue()).decode()}", im.size
+
+
+def icon_path(name):
+    src = open(os.path.join(TOOLS, "icons", f"{name}.svg"), encoding="utf-8").read()
+    return re.search(r'<path[^>]*d="([^"]+)"', src).group(1)
+
+
+def icon(name, x, y, size, fill):
+    s = size / 24
+    return f'<path transform="translate({x} {y}) scale({s})" d="{icon_path(name)}" fill="{fill}"/>'
+
 
 GLOBE = (
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 "
@@ -80,370 +217,282 @@ DOC_ICON = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16
 MAIL_ICON = "M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
 
 
-def icon_path(name: str) -> str:
-    src = (TOOLS / "icons" / f"{name}.svg").read_text(encoding="utf-8")
-    m = re.search(r'<path[^>]*d="([^"]+)"', src)
-    return m.group(1) if m else GLOBE
+def raw_icon(d, x, y, size, fill):
+    return f'<path transform="translate({x} {y}) scale({size / 24})" d="{d}" fill="{fill}"/>'
 
 
-def icon(name: str, x: float, y: float, size: float, fill: str) -> str:
-    s = size / 24
-    return f'<path transform="translate({x} {y}) scale({s:.4f})" d="{icon_path(name)}" fill="{fill}"/>'
+def wrap(s, key, weight, size, maxw):
+    words, lines, cur = s.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if text_width(t, key, weight, size) > maxw and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    if cur:
+        lines.append(cur)
+    return lines
 
 
-def raw_icon(d: str, x: float, y: float, size: float, fill: str) -> str:
-    s = size / 24
-    return f'<path transform="translate({x} {y}) scale({s:.4f})" d="{d}" fill="{fill}"/>'
+# ---------------------------------------------------------------- hero (shared)
 
 
-def save(content: str, *parts: str) -> int:
-    p = OUT.joinpath(*parts)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    data = content.strip() + "\n"
-    p.write_text(data, encoding="utf-8")
-    return len(data)
-
-
-def approx_w(s: str, size: float, factor: float = 0.56) -> float:
-    return len(s) * size * factor
-
-
-def hero() -> str:
+def hero():
     W, H = 1280, 560
-    chips = [
-        ("Next.js", "nextdotjs", 825, 165, 0.0),
-        ("Flutter", "flutter", 1105, 130, 1.5),
-        ("Python", "python", 835, 390, 3.0),
-        ("n8n", "n8n", 1110, 425, 4.5),
-    ]
-    chip_svg = []
-    for label, ic, x, y, delay in chips:
-        w = int(approx_w(label, 17, 0.58) + 64)
-        chip_svg.append(
-            f'<g class="float" style="animation-delay:-{delay}s">'
-            f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>'
-            f'{icon(ic, x + 16, y + 12, 20, CREAM)}'
-            f'<text x="{x + 44}" y="{y + 28}" font-family="{SANS}" font-size="17" font-weight="600" fill="{CREAM}">{escape(label)}</text>'
-            f'</g>'
-        )
+    s = Svg(W, H)
+    s.defs.append(
+        f"""
+<clipPath id="frame"><rect width="{W}" height="{H}" rx="28"/></clipPath>
+<clipPath id="portraitClip"><rect x="850" y="95" width="380" height="465" rx="28"/></clipPath>
+<radialGradient id="gIndigo" cx="0.22" cy="0.05" r="0.75"><stop offset="0" stop-color="#3b22b8" stop-opacity="0.95"/>
+ <stop offset="0.45" stop-color="{INDIGO_DEEP}" stop-opacity="0.55"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gOrange" cx="0.62" cy="1.05" r="0.55"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.75"/>
+ <stop offset="0.5" stop-color="#b8430a" stop-opacity="0.25"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gHalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.55"/>
+ <stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/></radialGradient>
+<linearGradient id="gName" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.55" stop-color="{PINK}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.045"/></pattern>
+<linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="photoMask"><rect width="{W}" height="{H}" fill="url(#fadeBottom)"/></mask>"""
+    )
+    s.css.append(
+        """
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.pulse{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+"""
+    )
+    s.add('<g clip-path="url(#frame)">')
+    s.add(f'<rect width="{W}" height="{H}" fill="{INK}"/><rect width="{W}" height="{H}" fill="url(#grid)"/>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#gIndigo)"/><rect width="{W}" height="{H}" fill="url(#gOrange)"/>')
 
-    phrases = [
-        "Full-Stack Web Apps",
-        "Embedded AIoT Systems",
-        "Static Security Tools",
-        "Edge AI & Mobile Apps",
+    # Portrait photo with halo & bottom fade
+    s.add(f'<circle cx="1040" cy="330" r="260" fill="url(#gHalo)"/>')
+    uri, _ = img_uri(os.path.join(MEDIA, "profile-formal.jpeg"), 380, 465, fmt="WEBP", q=84)
+    s.add(
+        f'<g clip-path="url(#portraitClip)" mask="url(#photoMask)">'
+        f'<image href="{uri}" x="850" y="95" width="380" height="465" preserveAspectRatio="xMidYMin slice"/>'
+        f'</g>'
+    )
+
+    # Floating chips around the photo
+    chips = [
+        ("Next.js", "nextdotjs", 775, 190, 0),
+        ("Flutter", "flutter", 1125, 150, 1.5),
+        ("Python", "python", 790, 400, 3),
+        ("n8n", "n8n", 1120, 455, 4.5),
     ]
-    px = 310
+    for label, ic, x, y, d in chips:
+        w = text_width(label, "geist", 600, 17) + 58
+        s.add(
+            f'<g class="float" style="animation-delay:-{d}s">'
+            f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.22"/>'
+            + icon(ic, x + 16, y + 12, 20, CREAM)
+        )
+        s.text(x + 44, y + 28, label, "G6", 17, CREAM)
+        s.add("</g>")
+
+    # Top bar
+    s.add(f'<rect x="48" y="40" width="48" height="48" rx="14" fill="{ORANGE}"/>')
+    s.text(72, 72, "AM", "X7", 22, "#ffffff", anchor="middle")
+    s.text(112, 61, "ABUDAHEM115", "M5", 15, CREAM, spacing=3)
+    s.text(112, 82, "abudahem.me", "M5", 13, "#b9b3c9")
+    s.add(
+        f'<g><rect x="936" y="44" width="296" height="40" rx="20" fill="#000" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.15"/>'
+        f'<circle cx="960" cy="64" r="5" fill="#25d366"/><circle class="pulse" cx="960" cy="64" r="5" fill="#25d366"/></g>'
+    )
+    s.text(976, 69, "Available for opportunities", "G5", 15, CREAM)
+
+    # Headline
+    s.add('<g class="up" style="animation-delay:.1s">')
+    s.text(56, 158, "FULL-STACK · AIOT · SECURITY", "M5", 15, ORANGE, spacing=3)
+    s.add('</g><g class="up" style="animation-delay:.25s">')
+    s.text(52, 258, "Meet", "G8", 92, CREAM, spacing=-3)
+    mx = 52 + text_width("Meet ", "geist", 800, 92, -3)
+    s.text(mx, 258, "Abudahem", "G8", 92, "url(#gName)", spacing=-3)
+    s.add("</g>")
+
+    # Typewriter line
+    prefix = "I design & build "
+    s.text(56, 322, prefix, "G5", 32, "#d6d2e4")
+    px = 56 + text_width(prefix, "geist", 500, 32)
+    phrases = ["Full-Stack Web Apps", "Embedded AIoT Systems", "Static Security Tools", "Edge AI & Mobile Apps"]
     period, slot = 16, 4
-    tw_defs = []
-    tw_groups = []
     for i, ph in enumerate(phrases):
-        full_w = approx_w(ph, 32, 0.55)
+        widths = [text_width(ph[:k], "geist", 600, 32) for k in range(len(ph) + 1)]
         n = len(ph)
         t_type, t_hold, t_del = 1.6, 3.0, 3.6
         vals, keys = [], []
         for k in range(n + 1):
-            vals.append(full_w * k / n)
+            vals.append(widths[k])
             keys.append(t_type * k / n)
-        vals.append(full_w)
+        vals.append(widths[n])
         keys.append(t_hold)
         for k in range(n, -1, -1):
-            vals.append(full_w * k / n)
+            vals.append(widths[k])
             keys.append(t_hold + (t_del - t_hold) * (n - k) / n)
         vals.append(0)
         keys.append(period)
         kt = ";".join(f"{k / period:.4f}" for k in keys)
         vv = ";".join(f"{v:.1f}" for v in vals)
-        cx = ";".join(f"{px + v + 4:.1f}" for v in vals)
-        tw_defs.append(
+        s.defs.append(
             f'<clipPath id="tw{i}"><rect x="{px}" y="290" height="44" width="0">'
-            f'<animate attributeName="width" values="{vv}" keyTimes="{kt}" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/>'
-            f'</rect></clipPath>'
+            f'<animate attributeName="width" values="{vv}" keyTimes="{kt}" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/></rect></clipPath>'
         )
-        tw_groups.append(
-            f'<g clip-path="url(#tw{i})"><text x="{px}" y="322" font-family="{SANS}" font-size="32" font-weight="600" fill="{ORANGE}">{escape(ph)}</text></g>'
+        s.add(f'<g clip-path="url(#tw{i})">')
+        s.text(px, 322, ph, "G6", 32, ORANGE)
+        s.add("</g>")
+        cx = ";".join(f"{px + v + 3:.1f}" for v in vals)
+        s.add(
             f'<rect x="-20" y="296" width="3" height="34" fill="{ORANGE}" opacity="0">'
             f'<animate attributeName="x" values="{cx}" keyTimes="{kt}" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/>'
             f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{t_del / period:.4f};{t_del / period + 0.001:.4f};1" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/></rect>'
         )
 
+    # Intro
+    for j, ln in enumerate(
+        [
+            "CS student & Full-Stack Intern shipping production web apps,",
+            "Modbus/ESP32 hardware networks, and static security analyzers.",
+        ]
+    ):
+        s.text(56, 374 + j * 30, ln, "G4", 20, "#b9b3c9")
+
+    # Stats
     stats = [("20+", "REPOS"), ("200+", "SAAS USERS"), ("#2", "NCSA CTF"), ("4", "LANGUAGES")]
-    stat_svg = []
-    for k, (num, lab) in enumerate(stats):
+    for k, (n, lab) in enumerate(stats):
         x = 56 + k * 168
-        stat_svg.append(
-            f'<g class="up" style="animation-delay:{0.5 + k * 0.12:.2f}s">'
-            f'<rect x="{x}" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>'
-            f'<text x="{x + 18}" y="488" font-family="{DISPLAY}" font-size="34" font-weight="700" fill="{CREAM}">{escape(num)}</text>'
-            f'<text x="{x + 18}" y="512" font-family="{MONO}" font-size="11" font-weight="500" letter-spacing="1.5" fill="#b9b3c9">{escape(lab)}</text>'
-            f'</g>'
-        )
-
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <clipPath id="frame"><rect width="{W}" height="{H}" rx="28"/></clipPath>
-    <radialGradient id="gIndigo" cx="0.22" cy="0.05" r="0.75">
-      <stop offset="0" stop-color="#3b22b8" stop-opacity="0.95"/>
-      <stop offset="0.45" stop-color="{INDIGO_DEEP}" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="{INK}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="gOrange" cx="0.62" cy="1.05" r="0.55">
-      <stop offset="0" stop-color="{ORANGE}" stop-opacity="0.75"/>
-      <stop offset="0.5" stop-color="#b8430a" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="{INK}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="gHalo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="{ORANGE}" stop-opacity="0.48"/>
-      <stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gName" x1="0" x2="1">
-      <stop offset="0" stop-color="{ORANGE}"/>
-      <stop offset="0.55" stop-color="{PINK}"/>
-      <stop offset="1" stop-color="{VIOLET}"/>
-    </linearGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.045"/>
-    </pattern>
-    {"".join(tw_defs)}
-    <style>
-      .up{{opacity:0;animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}}
-      @keyframes up{{from{{opacity:0;transform:translateY(14px)}}to{{opacity:1;transform:none}}}}
-      .float{{animation:float 6s ease-in-out infinite}}
-      @keyframes float{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-10px)}}}}
-      .pulse{{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}}
-      @keyframes pulse{{0%{{opacity:.8;transform:scale(1)}}100%{{opacity:0;transform:scale(2.6)}}}}
-    </style>
-  </defs>
-
-  <g clip-path="url(#frame)">
-    <rect width="{W}" height="{H}" fill="{INK}"/>
-    <rect width="{W}" height="{H}" fill="url(#grid)"/>
-    <rect width="{W}" height="{H}" fill="url(#gIndigo)"/>
-    <rect width="{W}" height="{H}" fill="url(#gOrange)"/>
-
-    <!-- Right-side Halo + System HUD Core Graphic -->
-    <circle cx="1015" cy="300" r="240" fill="url(#gHalo)"/>
-    <g transform="translate(885, 175)">
-      <rect x="0" y="0" width="260" height="215" rx="20" fill="#0b0c10" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.14"/>
-      <circle cx="22" cy="22" r="5" fill="#ef4444"/>
-      <circle cx="38" cy="22" r="5" fill="#f59e0b"/>
-      <circle cx="54" cy="22" r="5" fill="#22c55e"/>
-      <text x="72" y="26" font-family="{MONO}" font-size="11" fill="#9aa0ad">sys.telemetry</text>
-      <line x1="0" y1="42" x2="260" y2="42" stroke="#ffffff" stroke-opacity="0.08"/>
-      <text x="18" y="70" font-family="{MONO}" font-size="12" fill="{ORANGE}">$ whoami</text>
-      <text x="18" y="92" font-family="{MONO}" font-size="12" fill="{CREAM}">abudahem115 · CS @ YRU</text>
-      <text x="18" y="120" font-family="{MONO}" font-size="12" fill="{ORANGE}">$ role --current</text>
-      <text x="18" y="142" font-family="{MONO}" font-size="12" fill="{CREAM}">Intern @ Gravitech Group</text>
-      <text x="18" y="170" font-family="{MONO}" font-size="12" fill="{ORANGE}">$ focus</text>
-      <text x="18" y="192" font-family="{MONO}" font-size="12" fill="#4ade80">Web · ESP32 · AEGis SAST</text>
-    </g>
-
-    {"".join(chip_svg)}
-
-    <!-- Top bar -->
-    <rect x="48" y="40" width="48" height="48" rx="14" fill="{ORANGE}"/>
-    <text x="72" y="71" text-anchor="middle" font-family="{DISPLAY}" font-size="22" font-weight="800" fill="#ffffff">AM</text>
-    <text x="112" y="61" font-family="{MONO}" font-size="15" font-weight="600" letter-spacing="3" fill="{CREAM}">ABUDAHEM115</text>
-    <text x="112" y="82" font-family="{MONO}" font-size="13" fill="#b9b3c9">abudahem.me</text>
-
-    <rect x="936" y="44" width="296" height="40" rx="20" fill="#000" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.15"/>
-    <circle cx="960" cy="64" r="5" fill="#25d366"/>
-    <circle class="pulse" cx="960" cy="64" r="5" fill="#25d366"/>
-    <text x="976" y="69" font-family="{SANS}" font-size="15" font-weight="500" fill="{CREAM}">Available for opportunities</text>
-
-    <!-- Headline -->
-    <g class="up" style="animation-delay:.1s">
-      <text x="56" y="158" font-family="{MONO}" font-size="15" font-weight="500" letter-spacing="3" fill="{ORANGE}">FULL-STACK · AIOT · SECURITY</text>
-    </g>
-    <g class="up" style="animation-delay:.25s">
-      <text x="52" y="256" font-family="{SANS}" font-size="88" font-weight="800" letter-spacing="-3" fill="{CREAM}">Meet <tspan fill="url(#gName)">Abudahem</tspan></text>
-    </g>
-
-    <!-- Typewriter -->
-    <text x="56" y="322" font-family="{SANS}" font-size="32" font-weight="500" fill="#d6d2e4">I design &amp; build </text>
-    {"".join(tw_groups)}
-
-    <!-- Intro -->
-    <text x="56" y="374" font-family="{SANS}" font-size="20" font-weight="400" fill="#b9b3c9">CS student &amp; Full-Stack Intern shipping production web apps,</text>
-    <text x="56" y="404" font-family="{SANS}" font-size="20" font-weight="400" fill="#b9b3c9">Modbus/ESP32 hardware networks, and static security analyzers.</text>
-
-    {"".join(stat_svg)}
-  </g>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
-</svg>
-"""
+        s.add(f'<g class="up" style="animation-delay:{.5 + k * .12:.2f}s">')
+        s.add(f'<rect x="{x}" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>')
+        s.text(x + 18, 488, n, "X7", 34, CREAM)
+        s.text(x + 18, 512, lab, "M5", 11, "#b9b3c9", spacing=1.5)
+        s.add("</g>")
+    s.add("</g>")
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>')
+    return s
 
 
-def section(t: dict, num: str, label: str, title: str, note: str) -> str:
+# ---------------------------------------------------------------- themed pieces
+
+
+def section(t, num, label, title, note):
     W, H = 1280, 116
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <linearGradient id="ln" x1="0" x2="1">
-      <stop offset="0" stop-color="{ORANGE}"/>
-      <stop offset="0.35" stop-color="{ORANGE}" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <text x="4" y="34" font-family="{MONO}" font-size="15" font-weight="500" letter-spacing="3" fill="{ORANGE}">{escape(num)} / {escape(label)}</text>
-  <text x="0" y="86" font-family="{SANS}" font-size="44" font-weight="800" letter-spacing="-1" fill="{t['text']}">{escape(title)}</text>
-  <text x="{W - 4}" y="86" text-anchor="end" font-family="{SANS}" font-size="18" font-weight="400" fill="{t['muted']}">{escape(note)}</text>
-  <rect x="0" y="108" width="{W}" height="2" fill="url(#ln)"/>
-</svg>
-"""
+    s = Svg(W, H)
+    s.defs.append(
+        f'<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.35" stop-color="{ORANGE}" stop-opacity="0.25"/><stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/></linearGradient>'
+    )
+    s.text(4, 34, f"{num} / {label}", "M5", 15, ORANGE, spacing=3)
+    s.text(0, 86, title, "G8", 44, t["text"], spacing=-1)
+    s.text(W - 4, 86, note, "G4", 18, t["muted"], anchor="end")
+    s.add(f'<rect x="0" y="108" width="{W}" height="2" fill="url(#ln)"/>')
+    return s
 
 
-def pill(t: dict, label: str, ic: str) -> str:
-    w = int(approx_w(label, 16, 0.56) + 66)
-    if ic == "globe":
-        ic_svg = raw_icon(GLOBE, 18, 13, 20, ORANGE)
-    elif ic == "github":
-        ic_svg = raw_icon(GITHUB_ICON, 18, 13, 20, ORANGE)
-    elif ic == "doc":
-        ic_svg = raw_icon(DOC_ICON, 18, 13, 20, ORANGE)
-    elif ic == "mail":
-        ic_svg = raw_icon(MAIL_ICON, 18, 13, 20, ORANGE)
-    else:
-        ic_svg = icon(ic, 18, 13, 20, ORANGE)
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="46" viewBox="0 0 {w} 46">
-  <rect x="0.5" y="0.5" width="{w - 1}" height="45" rx="23" fill="{t['card']}" stroke="{t['line']}"/>
-  {ic_svg}
-  <text x="46" y="29" font-family="{SANS}" font-size="16" font-weight="600" fill="{t['text']}">{escape(label)}</text>
-</svg>
-"""
+def card_frame(s, t, w, h, r=24):
+    s.defs.append(f'<clipPath id="cf"><rect width="{w}" height="{h}" rx="{r}"/></clipPath>')
+    s.add(f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="{r}" fill="{t["card"]}" stroke="{t["line"]}"/>')
 
 
-def now_strip(t: dict) -> str:
-    W, H = 1280, 76
-    msg = "Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus AIoT systems."
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <style>
-      .pulse{{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}}
-      @keyframes pulse{{0%{{opacity:.8;transform:scale(1)}}100%{{opacity:0;transform:scale(2.6)}}}}
-    </style>
-  </defs>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="38" fill="{t['card']}" stroke="{t['line']}"/>
-  <rect x="14" y="14" width="96" height="48" rx="24" fill="{ORANGE}"/>
-  <text x="62" y="44" text-anchor="middle" font-family="{MONO}" font-size="16" font-weight="600" letter-spacing="3" fill="#ffffff">NOW</text>
-  <circle cx="140" cy="38" r="5" fill="#25d366"/>
-  <circle class="pulse" cx="140" cy="38" r="5" fill="#25d366"/>
-  <text x="160" y="44" font-family="{SANS}" font-size="18" font-weight="500" fill="{t['text']}">{escape(msg)}</text>
-</svg>
-"""
+def chip_row(s, t, x, y, items, size=13):
+    for it in items:
+        w = text_width(it, "mono", 500, size) + 22
+        s.add(f'<rect x="{x}" y="{y}" width="{w}" height="28" rx="14" fill="{t["chip"]}"/>')
+        s.text(x + 11, y + 19, it, "M5", size, t["chiptext"])
+        x += w + 8
+    return x
 
 
-def product_card(t: dict, name: str, tag_code: str, tagline: str, chips: list[str], url_label: str, accent: str) -> str:
+def product_card(t, name, img, tagline, chips, url_label, accent):
     W, H = 412, 560
-    lines = textwrap.wrap(tagline, width=38)[:3]
-    desc_svg = "".join(
-        f'<text x="28" y="{398 + j * 25}" font-family="{SANS}" font-size="17" fill="{t["muted"]}">{escape(ln)}</text>'
-        for j, ln in enumerate(lines)
-    )
-    cx = 28
-    chip_svg = []
-    for ch in chips:
-        cw = int(approx_w(ch, 13, 0.62) + 22)
-        chip_svg.append(
-            f'<rect x="{cx}" y="470" width="{cw}" height="28" rx="14" fill="{t["chip"]}"/>'
-            f'<text x="{cx + 11}" y="489" font-family="{MONO}" font-size="13" fill="{t["chiptext"]}">{escape(ch)}</text>'
-        )
-        cx += cw + 8
-
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <clipPath id="cf"><rect width="{W}" height="{H}" rx="24"/></clipPath>
-    <radialGradient id="cg" cx="0.5" cy="0.35" r="0.65">
-      <stop offset="0" stop-color="{accent}" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="{INK}" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="pd" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.08"/>
-    </pattern>
-  </defs>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="24" fill="{t['card']}" stroke="{t['line']}"/>
-  <g clip-path="url(#cf)">
-    <rect x="0" y="0" width="{W}" height="309" fill="{INK}"/>
-    <rect x="0" y="0" width="{W}" height="309" fill="url(#pd)"/>
-    <rect x="0" y="0" width="{W}" height="309" fill="url(#cg)"/>
-    <rect x="28" y="28" width="{W - 56}" height="253" rx="16" fill="#13141b" stroke="#ffffff" stroke-opacity="0.12"/>
-    <circle cx="50" cy="50" r="5" fill="#ef4444"/><circle cx="66" cy="50" r="5" fill="#f59e0b"/><circle cx="82" cy="50" r="5" fill="#22c55e"/>
-    <text x="206" y="154" text-anchor="middle" font-family="{DISPLAY}" font-size="42" font-weight="800" fill="{CREAM}">{escape(name)}</text>
-    <text x="206" y="192" text-anchor="middle" font-family="{MONO}" font-size="13" letter-spacing="2" fill="{accent}">{escape(tag_code)}</text>
-  </g>
-  <rect x="0" y="309" width="{W}" height="1" fill="{t['line']}"/>
-  <rect x="28" y="336" width="8" height="30" rx="4" fill="{accent}"/>
-  <text x="48" y="362" font-family="{DISPLAY}" font-size="30" font-weight="700" fill="{t['text']}">{escape(name)}</text>
-  {desc_svg}
-  {"".join(chip_svg)}
-  <text x="28" y="532" font-family="{SANS}" font-size="17" font-weight="600" fill="{ORANGE}">{escape(url_label)}</text>
-  <path d="M{W - 50} 520 l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="{ORANGE}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-</svg>
-"""
+    s = Svg(W, H)
+    card_frame(s, t, W, H)
+    uri, _ = img_uri(img, 618, 464, fmt="WEBP", q=82)
+    s.add(f'<g clip-path="url(#cf)"><image href="{uri}" x="0" y="0" width="{W}" height="309" preserveAspectRatio="xMidYMid slice"/></g>')
+    s.add(f'<rect x="0" y="309" width="{W}" height="1" fill="{t["line"]}"/>')
+    s.add(f'<rect x="28" y="336" width="8" height="30" rx="4" fill="{accent}"/>')
+    s.text(48, 362, name, "X7", 32, t["text"], spacing=1)
+    for j, ln in enumerate(wrap(tagline, "geist", 400, 17, W - 56)[:3]):
+        s.text(28, 398 + j * 25, ln, "G4", 17, t["muted"])
+    chip_row(s, t, 28, 470, chips)
+    s.text(28, 532, url_label, "G6", 17, ORANGE)
+    s.add(f'<path d="M{W - 50} 520 l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="{ORANGE}" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+    return s
 
 
-def service_card(t: dict, title: str, desc: str, icons_list: list[str], foot: str) -> str:
+def service_card(t, title, desc, icons_list, foot):
     W, H = 412, 236
+    s = Svg(W, H)
+    card_frame(s, t, W, H, 22)
     x = 26
-    ic_svg = []
     for ic in icons_list:
-        ic_svg.append(f'<rect x="{x}" y="26" width="52" height="52" rx="14" fill="{t["tile"]}" stroke="{t["line"]}"/>')
+        s.add(f'<rect x="{x}" y="26" width="52" height="52" rx="14" fill="{t["tile"]}" stroke="{t["line"]}"/>')
         if ic == "shield":
-            ic_svg.append(raw_icon(SHIELD_ICON, x + 14, 40, 24, ORANGE))
+            s.add(raw_icon(SHIELD_ICON, x + 14, 40, 24, ORANGE))
         elif ic == "cpu":
-            ic_svg.append(raw_icon(CPU_ICON, x + 14, 40, 24, ORANGE))
+            s.add(raw_icon(CPU_ICON, x + 14, 40, 24, ORANGE))
         else:
-            ic_svg.append(icon(ic, x + 14, 40, 24, ORANGE))
+            s.add(icon(ic, x + 14, 40, 24, ORANGE))
         x += 62
-    lines = textwrap.wrap(desc, width=40)[:2]
-    desc_svg = "".join(
-        f'<text x="26" y="{146 + j * 23}" font-family="{SANS}" font-size="16" fill="{t["muted"]}">{escape(ln)}</text>'
-        for j, ln in enumerate(lines)
-    )
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="22" fill="{t['card']}" stroke="{t['line']}"/>
-  {"".join(ic_svg)}
-  <text x="26" y="116" font-family="{SANS}" font-size="22" font-weight="600" fill="{t['text']}">{escape(title)}</text>
-  {desc_svg}
-  <rect x="26" y="188" width="{W - 52}" height="1" fill="{t['line']}"/>
-  <text x="26" y="216" font-family="{MONO}" font-size="13" letter-spacing="1" fill="{ORANGE}">{escape(foot)}</text>
-  <path d="M{W - 42} 202 l9 0 m0 0 l0 9 m0 -9 l-11 11" stroke="{ORANGE}" stroke-width="2" fill="none" stroke-linecap="round"/>
-</svg>
-"""
+    s.text(26, 116, title, "G6", 22, t["text"])
+    for j, ln in enumerate(wrap(desc, "geist", 400, 16, W - 52)[:2]):
+        s.text(26, 146 + j * 23, ln, "G4", 16, t["muted"])
+    s.add(f'<rect x="26" y="188" width="{W - 52}" height="1" fill="{t["line"]}"/>')
+    s.text(26, 216, foot, "M5", 13, ORANGE, spacing=1)
+    s.add(f'<path d="M{W - 42} 202 l9 0 m0 0 l0 9 m0 -9 l-11 11" stroke="{ORANGE}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    return s
 
 
-def work_card(t: dict, title: str, kind: str, summary: str, accent: str) -> str:
+def work_card(t, title, kind, img):
     W, H = 412, 336
-    lines = textwrap.wrap(summary, width=36)[:3]
-    body_svg = "".join(
-        f'<text x="36" y="{134 + j * 24}" font-family="{MONO}" font-size="13" fill="#b9b3c9">{escape(ln)}</text>'
-        for j, ln in enumerate(lines)
+    s = Svg(W, H)
+    card_frame(s, t, W, H, 22)
+    uri, _ = img_uri(img, 618, 400, fmt="WEBP", q=82)
+    s.add(f'<g clip-path="url(#cf)"><image href="{uri}" x="0" y="0" width="{W}" height="266" preserveAspectRatio="xMidYMin slice"/></g>')
+    s.add(f'<rect x="0" y="266" width="{W}" height="1" fill="{t["line"]}"/>')
+    s.text(24, 306, title, "G6", 20, t["text"])
+    s.text(W - 24, 306, kind, "M5", 12, t["muted"], anchor="end", spacing=1)
+    return s
+
+
+def pill(t, label, ic):
+    w = int(text_width(label, "geist", 600, 16) + 66)
+    s = Svg(w, 46)
+    s.add(f'<rect x="0.5" y="0.5" width="{w - 1}" height="45" rx="23" fill="{t["card"]}" stroke="{t["line"]}"/>')
+    if ic == "globe":
+        s.add(raw_icon(GLOBE, 18, 13, 20, ORANGE))
+    elif ic == "github":
+        s.add(raw_icon(GITHUB_ICON, 18, 13, 20, ORANGE))
+    elif ic == "doc":
+        s.add(raw_icon(DOC_ICON, 18, 13, 20, ORANGE))
+    elif ic == "mail":
+        s.add(raw_icon(MAIL_ICON, 18, 13, 20, ORANGE))
+    else:
+        s.add(icon(ic, 18, 13, 20, ORANGE))
+    s.text(46, 29, label, "G6", 16, t["text"])
+    return s
+
+
+def now_strip(t):
+    W, H = 1280, 76
+    s = Svg(W, H)
+    s.css.append(
+        '.pulse{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}'
+        '@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}'
     )
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs><clipPath id="cf"><rect width="{W}" height="{H}" rx="22"/></clipPath></defs>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="22" fill="{t['card']}" stroke="{t['line']}"/>
-  <g clip-path="url(#cf)">
-    <rect x="0" y="0" width="{W}" height="266" fill="{INK}"/>
-    <rect x="24" y="24" width="{W - 48}" height="218" rx="14" fill="#13141b" stroke="#ffffff" stroke-opacity="0.1"/>
-    <rect x="36" y="42" width="10" height="24" rx="5" fill="{accent}"/>
-    <text x="56" y="60" font-family="{MONO}" font-size="13" font-weight="600" fill="{accent}">{escape(kind)}</text>
-    <text x="36" y="96" font-family="{SANS}" font-size="20" font-weight="700" fill="{CREAM}">{escape(title)}</text>
-    {body_svg}
-  </g>
-  <rect x="0" y="266" width="{W}" height="1" fill="{t['line']}"/>
-  <text x="24" y="306" font-family="{SANS}" font-size="20" font-weight="600" fill="{t['text']}">{escape(title)}</text>
-  <text x="{W - 24}" y="306" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{t['muted']}">{escape(kind)}</text>
-</svg>
-"""
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="38" fill="{t["card"]}" stroke="{t["line"]}"/>')
+    s.add(f'<rect x="14" y="14" width="96" height="48" rx="24" fill="{ORANGE}"/>')
+    s.text(62, 44, "NOW", "M5", 16, "#ffffff", anchor="middle", spacing=3)
+    s.add(f'<circle cx="140" cy="38" r="5" fill="#25d366"/><circle class="pulse" cx="140" cy="38" r="5" fill="#25d366"/>')
+    msg = "Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus AIoT systems."
+    s.text(160, 44, msg, "G5", 18, t["text"])
+    return s
 
 
-def stack(t: dict) -> str:
+def stack(t):
     W, H = 1280, 150
     names = [
         ("nextdotjs", "Next.js"),
@@ -463,83 +512,66 @@ def stack(t: dict) -> str:
     ]
     step = 132
     span = step * len(names)
-    items = []
+    s = Svg(W, H)
+    s.defs.append(
+        f'<clipPath id="sc"><rect width="{W}" height="{H}" rx="24"/></clipPath>'
+        f'<linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="{t["card"]}"/><stop offset="0.07" stop-color="{t["card"]}" stop-opacity="0"/>'
+        f'<stop offset="0.93" stop-color="{t["card"]}" stop-opacity="0"/><stop offset="1" stop-color="{t["card"]}"/></linearGradient>'
+    )
+    s.css.append(f'.mq{{animation:mq 38s linear infinite}}@keyframes mq{{from{{transform:translateX(0)}}to{{transform:translateX(-{span}px)}}}}')
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="24" fill="{t["card"]}" stroke="{t["line"]}"/>')
+    s.add('<g clip-path="url(#sc)"><g class="mq">')
     for rep in range(2):
         for k, (ic, lab) in enumerate(names):
             x = 30 + rep * span + k * step
-            items.append(
-                f'<rect x="{x}" y="26" width="64" height="64" rx="18" fill="{t["tile"]}" stroke="{t["line"]}"/>'
-                f'{icon(ic, x + 18, 44, 28, t["text"])}'
-                f'<text x="{x + 32}" y="120" text-anchor="middle" font-family="{MONO}" font-size="13" fill="{t["muted"]}">{escape(lab)}</text>'
-            )
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <clipPath id="sc"><rect width="{W}" height="{H}" rx="24"/></clipPath>
-    <linearGradient id="edge" x1="0" x2="1">
-      <stop offset="0" stop-color="{t['card']}"/>
-      <stop offset="0.07" stop-color="{t['card']}" stop-opacity="0"/>
-      <stop offset="0.93" stop-color="{t['card']}" stop-opacity="0"/>
-      <stop offset="1" stop-color="{t['card']}"/>
-    </linearGradient>
-    <style>.mq{{animation:mq 38s linear infinite}}@keyframes mq{{from{{transform:translateX(0)}}to{{transform:translateX(-{span}px)}}}}</style>
-  </defs>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="24" fill="{t['card']}" stroke="{t['line']}"/>
-  <g clip-path="url(#sc)"><g class="mq">{"".join(items)}</g></g>
-  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="24" fill="url(#edge)"/>
-</svg>
-"""
+            s.add(f'<rect x="{x}" y="26" width="64" height="64" rx="18" fill="{t["tile"]}" stroke="{t["line"]}"/>')
+            s.add(icon(ic, x + 18, 44, 28, t["text"]))
+            s.text(x + 32, 120, lab, "M5", 13, t["muted"], anchor="middle")
+    s.add("</g></g>")
+    s.add(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="24" fill="url(#edge)"/>')
+    return s
 
 
-def cta() -> str:
+def cta():
     W, H = 1280, 300
+    s = Svg(W, H)
+    s.defs.append(
+        f"""<clipPath id="cc"><rect width="{W}" height="{H}" rx="28"/></clipPath>
+<radialGradient id="ca" cx="0.15" cy="0" r="0.8"><stop offset="0" stop-color="#3b22b8" stop-opacity="0.9"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="cb" cx="0.85" cy="1.1" r="0.7"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.8"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<pattern id="cg" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity="0.045"/></pattern>
+<linearGradient id="cn" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.55" stop-color="{PINK}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>"""
+    )
+    s.css.append('.sh{animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}')
+    s.add(
+        f'<g clip-path="url(#cc)"><rect width="{W}" height="{H}" fill="{INK}"/><rect width="{W}" height="{H}" fill="url(#cg)"/>'
+        f'<rect width="{W}" height="{H}" fill="url(#ca)"/><rect width="{W}" height="{H}" fill="url(#cb)"/></g>'
+    )
+    s.text(64, 92, "HAVE A PROJECT OR ROLE IN MIND?", "M5", 16, ORANGE, spacing=3)
+    s.text(60, 168, "Let's build it", "G8", 72, CREAM, spacing=-2)
+    s.text(60 + text_width("Let's build it ", "geist", 800, 72, -2), 168, "together.", "G8", 72, "url(#cn)", spacing=-2)
+    s.text(64, 222, "Full-stack web apps, embedded AIoT systems, and security tooling.", "G4", 20, "#c9c3d8")
     bx, by = 960, 196
-    return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
-  <defs>
-    <clipPath id="cc"><rect width="{W}" height="{H}" rx="28"/></clipPath>
-    <radialGradient id="ca" cx="0.15" cy="0" r="0.8">
-      <stop offset="0" stop-color="#3b22b8" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="{INK}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="cb" cx="0.85" cy="1.1" r="0.7">
-      <stop offset="0" stop-color="{ORANGE}" stop-opacity="0.8"/>
-      <stop offset="1" stop-color="{INK}" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="cg" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity="0.045"/>
-    </pattern>
-    <linearGradient id="cn" x1="0" x2="1">
-      <stop offset="0" stop-color="{ORANGE}"/>
-      <stop offset="0.55" stop-color="{PINK}"/>
-      <stop offset="1" stop-color="{VIOLET}"/>
-    </linearGradient>
-    <style>.sh{{animation:sh 3.2s ease-in-out infinite}}@keyframes sh{{0%,100%{{transform:translateX(0)}}50%{{transform:translateX(6px)}}}}</style>
-  </defs>
-  <g clip-path="url(#cc)">
-    <rect width="{W}" height="{H}" fill="{INK}"/>
-    <rect width="{W}" height="{H}" fill="url(#cg)"/>
-    <rect width="{W}" height="{H}" fill="url(#ca)"/>
-    <rect width="{W}" height="{H}" fill="url(#cb)"/>
-  </g>
-  <text x="64" y="92" font-family="{MONO}" font-size="16" letter-spacing="3" fill="{ORANGE}">HAVE A PROJECT OR ROLE IN MIND?</text>
-  <text x="60" y="168" font-family="{SANS}" font-size="68" font-weight="800" letter-spacing="-2" fill="{CREAM}">Let&apos;s build it <tspan fill="url(#cn)">together.</tspan></text>
-  <text x="64" y="222" font-family="{SANS}" font-size="20" fill="#c9c3d8">Full-stack web apps, embedded AIoT systems, and security tooling.</text>
-  <g class="sh">
-    <rect x="{bx}" y="{by}" width="256" height="60" rx="30" fill="{ORANGE}"/>
-    <text x="{bx + 34}" y="{by + 38}" font-family="{SANS}" font-size="21" font-weight="600" fill="#ffffff">Get in touch</text>
-    <path d="M{bx + 206} {by + 24} l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  </g>
-  <text x="1216" y="92" text-anchor="end" font-family="{MONO}" font-size="15" fill="#c9c3d8">abudahem.me</text>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#fff" stroke-opacity="0.1"/>
-</svg>
-"""
+    s.add(f'<g class="sh"><rect x="{bx}" y="{by}" width="256" height="60" rx="30" fill="{ORANGE}"/>')
+    s.text(bx + 34, by + 38, "Get in touch", "G6", 21, "#ffffff")
+    s.add(f'<path d="M{bx + 206} {by + 24} l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>')
+    s.text(1216, 92, "abudahem.me", "M5", 15, "#c9c3d8", anchor="end")
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#fff" stroke-opacity="0.1"/>')
+    return s
 
+
+# ---------------------------------------------------------------- content
 
 PRODUCTS = [
-    ("aegis", "AEGis", "SAST ENGINE · CLI", "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.", ["Python", "Pyright", "SAST"], "View on GitHub", "#4ade80"),
-    ("dartaibah", "Dar Taibah", "MULTI-TENANT SAAS", "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.", ["Next.js", "PostgreSQL", "Docker"], "Visit abudahem.me", "#3b82f6"),
-    ("pond", "Smart Pond", "MODBUS RTU · AIOT", "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.", ["ESP32-S", "Modbus", "C++"], "View Repository", PINK),
+    ("aegis", "AEGis", os.path.join(MEDIA, "upload-1782381745058-SAFE_TRIP_AI.png"),
+     "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
+     ["Python", "Pyright", "SAST"], "View on GitHub", "#4ade80"),
+    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1782206936926-Screenshot_2026-06-23_162836.png"),
+     "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
+     ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", "#3b82f6"),
+    ("pond", "Smart Pond", os.path.join(MEDIA, "upload-1782206130174-diagram_fish_pond.png"),
+     "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
+     ["ESP32-S", "Modbus", "C++"], "View Repository", PINK),
 ]
 
 SERVICES = [
@@ -549,9 +581,9 @@ SERVICES = [
 ]
 
 WORK = [
-    ("rs485", "RS485-Sensor-Network", "MODBUS RTU", "ESP32 Master + ESP8266 Slave RS485 network with Blynk IoT and 20x4 LCD.", CYAN),
-    ("face", "Employee-face-attendance", "EDGE AI VISION", "Real-time facial recognition attendance pipeline with automated logging.", ORANGE),
-    ("flutter", "doctor_appointment_flutter", "MOBILE APP", "Cross-platform healthcare booking application built with Flutter & Dart.", VIOLET),
+    ("rs485", "RS485-Sensor-Network", "MODBUS RTU", os.path.join(MEDIA, "upload-1782204182702-Screenshot_2026-06-23_154219.png")),
+    ("face", "Employee-face-attendance", "EDGE AI VISION", os.path.join(MEDIA, "upload-1782199597431-Face_Recognition_Attendance_System.png")),
+    ("flutter", "doctor_appointment_flutter", "MOBILE APP", os.path.join(MEDIA, "upload-1782210535161-Screenshot_2026-06-23_172713.png")),
 ]
 
 PILLS = [
@@ -563,7 +595,7 @@ PILLS = [
 ]
 
 
-def main() -> None:
+def main():
     sizes = {}
     sizes["hero.svg"] = save(hero(), "hero.svg")
     sizes["cta.svg"] = save(cta(), "cta.svg")
@@ -577,16 +609,18 @@ def main() -> None:
             ("05", "ACTIVITY", "Building in public", "Updated daily by GitHub Actions"),
         ]:
             sizes[f"{name}/s{key}"] = save(section(t, key, label, title, note), name, f"s{key}.svg")
-        for slug, nm, tag_code, tagline, chips, url, acc in PRODUCTS:
-            sizes[f"{name}/p-{slug}"] = save(product_card(t, nm, tag_code, tagline, chips, url, acc), name, f"p-{slug}.svg")
+        for slug, nm, img, tag, chips, url, acc in PRODUCTS:
+            sizes[f"{name}/p-{slug}"] = save(product_card(t, nm, img, tag, chips, url, acc), name, f"p-{slug}.svg")
         for slug, title, desc, icons_list in SERVICES:
             sizes[f"{name}/sv-{slug}"] = save(service_card(t, title, desc, icons_list, "EXPLORE WORK"), name, f"sv-{slug}.svg")
-        for slug, title, kind, summary, acc in WORK:
-            sizes[f"{name}/w-{slug}"] = save(work_card(t, title, kind, summary, acc), name, f"w-{slug}.svg")
+        for slug, title, kind, img in WORK:
+            sizes[f"{name}/w-{slug}"] = save(work_card(t, title, kind, img), name, f"w-{slug}.svg")
         for slug, label, ic in PILLS:
             sizes[f"{name}/l-{slug}"] = save(pill(t, label, ic), name, f"l-{slug}.svg")
         sizes[f"{name}/stack"] = save(stack(t), name, "stack.svg")
-    print(f"Generated {len(sizes)} Victor-Studios style SVGs ({sum(sizes.values()) / 1024:.1f} KB total)")
+    total = sum(sizes.values())
+    big = sorted(sizes.items(), key=lambda kv: -kv[1])[:6]
+    print(f"{len(sizes)} files, {total / 1e6:.2f} MB total; largest: " + ", ".join(f"{k} {v // 1024}KB" for k, v in big))
 
 
 if __name__ == "__main__":

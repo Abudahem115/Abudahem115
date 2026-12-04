@@ -22,6 +22,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies
+        run: pip install fonttools pillow
+
       - name: Generate SVG assets
         run: python tools/build.py
 
