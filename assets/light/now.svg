@@ -1,0 +1,11 @@
+<svg width="960" height="56" viewBox="0 0 960 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0.75" y="0.75" width="958.5" height="54.5" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="16" y="14" width="64" height="28" rx="8" fill="#34D399" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.45"/>
+  <circle cx="30" cy="28" r="3.5" fill="#34D399">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="41" y="32" fill="#34D399" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">NOW</text>
+  <text x="96" y="32.5" fill="#0F172A" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="500">
+    Interning @ <tspan font-weight="700" fill="#38BDF8">Gravitech Group</tspan> · Building <tspan font-weight="700">AEGis</tspan> (SAST Security CLI) &amp; <tspan font-weight="700">ESP32/Modbus</tspan> AIoT systems.
+  </text>
+</svg>

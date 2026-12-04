@@ -1,40 +1,53 @@
-<div align="center">
+<a href="https://abudahem.me"><img src="assets/hero.svg" width="100%" alt="Abdulrahman Majae: Full-Stack Web Apps, Embedded AIoT & Static Security Systems."></a>
 
-<img src="./assets/hero.svg" alt="Abdulrahman Majae — Full-Stack, Embedded AIoT & Security Systems" width="100%" />
+<p align="center">
+<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-site.svg"><img src="assets/light/l-site.svg" height="36" alt="Website"></picture></a>
+<a href="https://www.linkedin.com/in/abdulrahman-majae/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-linkedin.svg"><img src="assets/light/l-linkedin.svg" height="36" alt="LinkedIn"></picture></a>
+<a href="https://github.com/Abudahem115"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-github.svg"><img src="assets/light/l-github.svg" height="36" alt="GitHub"></picture></a>
+<a href="https://abudahem.vercel.app/resume/en"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-resume.svg"><img src="assets/light/l-resume.svg" height="36" alt="Resume / CV"></picture></a>
+<a href="https://abudahem.me/#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-email.svg"><img src="assets/light/l-email.svg" height="36" alt="Contact"></picture></a>
+</p>
 
-<br />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/now.svg"><img src="assets/light/now.svg" width="100%" alt="Now: Interning @ Gravitech Group, building AEGis SAST Security CLI and ESP32/Modbus AIoT systems."></picture>
+<br><br>
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-abudahem.me-38BDF8?style=for-the-badge&logo=vercel&logoColor=white&labelColor=0B111E)](https://abudahem.me)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-abdulrahman--majae-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=0B111E)](https://www.linkedin.com/in/abdulrahman-majae/)
-[![GitHub](https://img.shields.io/badge/GitHub-Abudahem115-34D399?style=for-the-badge&logo=github&logoColor=white&labelColor=0B111E)](https://github.com/Abudahem115)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s01.svg"><img src="assets/light/s01.svg" width="100%" alt="01 Flagship Systems"></picture>
 
-<br />
+<p align="center">
+<a href="https://github.com/Abudahem115"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-aegis.svg"><img src="assets/light/p-aegis.svg" width="32%" alt="AEGis Security CLI"></picture></a>
+<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-dartaibah.svg"><img src="assets/light/p-dartaibah.svg" width="32%" alt="Dar Taibah Platform"></picture></a>
+<a href="https://github.com/Abudahem115/RS485-ESP32-MultiSensor-smart-fish-pond"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-pond.svg"><img src="assets/light/p-pond.svg" width="32%" alt="RS485 Smart Fish Pond"></picture></a>
+</p>
+<br>
 
-<img src="./assets/telemetry.svg" alt="System Telemetry" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s02.svg"><img src="assets/light/s02.svg" width="100%" alt="02 What I Build"></picture>
 
-<br />
+<p align="center">
+<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sv-web.svg"><img src="assets/light/sv-web.svg" width="32%" alt="Web Apps & SaaS"></picture></a>
+<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sv-iot.svg"><img src="assets/light/sv-iot.svg" width="32%" alt="Hardware & Telemetry"></picture></a>
+<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sv-sec.svg"><img src="assets/light/sv-sec.svg" width="32%" alt="SAST & Vision Pipelines"></picture></a>
+</p>
+<br>
 
-<img src="./assets/projects.svg" alt="Featured Systems" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s03.svg"><img src="assets/light/s03.svg" width="100%" alt="03 Selected Repositories"></picture>
 
-<br />
+<p align="center">
+<a href="https://github.com/Abudahem115/RS485-Sensor-Network"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-rs485.svg"><img src="assets/light/w-rs485.svg" width="32%" alt="RS485-Sensor-Network"></picture></a>
+<a href="https://github.com/Abudahem115/Employee-face-attendance"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-face.svg"><img src="assets/light/w-face.svg" width="32%" alt="Employee-face-attendance"></picture></a>
+<a href="https://github.com/Abudahem115/doctor_appointment_flutter"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-flutter.svg"><img src="assets/light/w-flutter.svg" width="32%" alt="doctor_appointment_flutter"></picture></a>
+</p>
+<br>
 
-<img src="./assets/stack.svg" alt="Engineering Matrix" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s04.svg"><img src="assets/light/s04.svg" width="100%" alt="04 Tools I Ship With"></picture>
 
-<br />
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg"><img src="assets/light/stack.svg" width="100%" alt="Next.js, Nuxt 4, TypeScript, React, Laravel, Flutter, PostgreSQL, ESP32, RS485 Modbus RTU, LoRa, Python, Pyright, Z3 SMT, Docker, Coolify"></picture>
+<br><br>
 
-### Pinned Repositories
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s05.svg"><img src="assets/light/s05.svg" width="100%" alt="05 Building in Public"></picture>
 
-| System | Domain | Stack |
-| :--- | :--- | :--- |
-| [**RS485-Sensor-Network**](https://github.com/Abudahem115/RS485-Sensor-Network) | ESP32 Master + ESP8266 Slave Modbus RTU + Blynk IoT | `C++` · `RS485` · `Modbus` |
-| [**RS485-ESP32-MultiSensor-smart-fish-pond**](https://github.com/Abudahem115/RS485-ESP32-MultiSensor-smart-fish-pond) | Multi-sensor DO/pH/NH4/Turbidity + HMI | `C++` · `ESP32-S` · `HMI` |
-| [**Employee-face-attendance**](https://github.com/Abudahem115/Employee-face-attendance) | Real-time facial recognition attendance | `Python` · `OpenCV` |
-| [**alfani-contact**](https://github.com/Abudahem115/alfani-contact) | Web application & contact platform | `TypeScript` |
-| [**social-downloader**](https://github.com/Abudahem115/social-downloader) | Media extraction utility | `TypeScript` |
-| [**doctor_appointment_flutter**](https://github.com/Abudahem115/doctor_appointment_flutter) | Mobile healthcare booking app | `Dart` · `Flutter` |
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Abudahem115/Abudahem115/output/snake-dark.svg"><img src="https://raw.githubusercontent.com/Abudahem115/Abudahem115/output/snake-light.svg" width="100%" alt="Contribution graph snake animation"></picture>
+<br><br>
 
-<br />
+<a href="https://abudahem.me"><img src="assets/cta.svg" width="100%" alt="Have a system, product, or security problem to solve? Let's build something reliable at abudahem.me"></a>
 
-<sub>Built with custom SVG generators · Updated via GitHub Actions</sub>
-
-</div>
+<!-- Graphics are generated by tools/build.py -->
