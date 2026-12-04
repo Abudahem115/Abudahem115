@@ -601,7 +601,7 @@ PRODUCTS = [
      ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
     ("pond", "Smart Pond", os.path.join(MEDIA, "1778567664553.jpg"),
      "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
-     ["ESP32-S", "Modbus", "C++"], "View Repository", GRAY_LIGHT),
+     ["ESP32-S", "Modbus", "MQTT", "Blynk", "RS485", "Samkoon", "C++"], "View Repository", GRAY_LIGHT),
 ]
 
 SERVICES = [
