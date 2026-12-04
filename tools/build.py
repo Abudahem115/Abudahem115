@@ -387,7 +387,7 @@ def hero():
         s.text(56, 374 + j * 30, ln, "G4", 20, GRAY_LIGHT)
 
     # Stats
-    stats = [("20+", "REPOS"), ("200+", "SAAS USERS"), ("#2", "NCSA CTF"), ("4", "LANGUAGES")]
+    stats = [("20+", "REPOS"), ("200+", "SAAS USERS"), ("4", "CUSTOMERS"), ("4", "LANGUAGES")]
     for k, (n, lab) in enumerate(stats):
         x = 56 + k * 168
         s.add(f'<g class="up" style="animation-delay:{.5 + k * .12:.2f}s">')
