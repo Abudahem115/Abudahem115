@@ -339,7 +339,7 @@ def hero():
 
     # Headline
     s.add('<g class="up" style="animation-delay:.1s">')
-    s.text(56, 158, "FULL-STACK · AIOT · SECURITY", "M5", 15, GRAY_LIGHT, spacing=3)
+    s.text(56, 158, "FULL-STACK · IOT · SECURITY", "M5", 15, GRAY_LIGHT, spacing=3)
     s.add('</g><g class="up" style="animation-delay:.25s">')
     s.text(52, 258, "Meet", "G8", 92, WHITE, spacing=-3)
     mx = 52 + text_width("Meet ", "geist", 800, 92, -3)
@@ -350,7 +350,7 @@ def hero():
     prefix = "I design & build "
     s.text(56, 322, prefix, "G5", 32, SILVER)
     px = 56 + text_width(prefix, "geist", 500, 32)
-    phrases = ["Full-Stack Web Apps", "Embedded AIoT Systems", "Static Security Tools", "Edge AI & Mobile Apps"]
+    phrases = ["Full-Stack Web Apps", "Embedded IoT Systems", "Static Security Tools", "Edge AI & Mobile Apps"]
     period, slot = 16, 4
     for i, ph in enumerate(phrases):
         widths = [text_width(ph[:k], "geist", 600, 32) for k in range(len(ph) + 1)]
@@ -580,7 +580,7 @@ def cta():
     s.text(64, 92, "HAVE A PROJECT OR ROLE IN MIND?", "M5", 16, GRAY_LIGHT, spacing=3)
     s.text(60, 168, "Let's build it", "G8", 72, WHITE, spacing=-2)
     s.text(60 + text_width("Let's build it ", "geist", 800, 72, -2), 168, "together.", "G8", 72, "url(#cn)", spacing=-2)
-    s.text(64, 222, "Full-stack web apps, embedded AIoT systems, and security tooling.", "G4", 20, GRAY_LIGHT)
+    s.text(64, 222, "Full-stack web apps, embedded IoT systems, and security tooling.", "G4", 20, GRAY_LIGHT)
     bx, by = 960, 196
     s.add(f'<g class="sh"><rect x="{bx}" y="{by}" width="256" height="60" rx="30" fill="{WHITE}"/>')
     s.text(bx + 34, by + 38, "Get in touch", "G6", 21, INK)
@@ -606,7 +606,7 @@ PRODUCTS = [
 
 SERVICES = [
     ("web", "Full-Stack Web Apps", "Production Next.js, Nuxt 4 & TypeScript platforms with PostgreSQL, RBAC and Docker.", ["nextdotjs", "typescript"]),
-    ("iot", "Embedded & AIoT", "ESP32/C6/S3 firmware, RS485 Modbus RTU, LoRa sensor nodes and custom KiCad PCBs.", ["cpu", "n8n"]),
+    ("iot", "Embedded & IoT", "ESP32/C6/S3 firmware, RS485 Modbus RTU, LoRa sensor nodes and custom KiCad PCBs.", ["cpu", "n8n"]),
     ("sec", "Security & Edge AI", "Static analyzers, Z3 SMT verification, NIDS/CTI pipelines and real-time OpenCV vision.", ["shield", "python"]),
 ]
 
@@ -632,7 +632,7 @@ def main():
     for name, t in THEMES.items():
         sizes[f"{name}/now"] = save(now_strip(t), name, "now.svg")
         for key, label, title, note in [
-            ("01", "FLAGSHIP", "Systems I've built", "Security, SaaS & Embedded AIoT"),
+            ("01", "FLAGSHIP", "Systems I've built", "Security, SaaS & Embedded IoT"),
             ("02", "CAPABILITIES", "What I build", "From firmware to cloud deployment"),
             ("03", "REPOSITORIES", "Selected open source", "Pinned projects on GitHub"),
             ("04", "STACK", "Tools I ship with", "Web, Mobile, Embedded, AI & Infra"),
