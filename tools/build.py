@@ -386,7 +386,7 @@ def hero():
     # Intro
     for j, ln in enumerate(
         [
-            "Turning complex ideas into production software and hardware —",
+            "Turning complex ideas into production software and hardware ",
             "from cloud dashboards and edge AI to industrial telemetry.",
         ]
     ):
