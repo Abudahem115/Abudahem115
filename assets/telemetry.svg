@@ -1,0 +1,27 @@
+<svg width="900" height="230" viewBox="0 0 900 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="898" height="228" rx="12" fill="#0B111E" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="1" y="1" width="898" height="36" rx="12" fill="#0F172A"/>
+  <line x1="1" y1="37" x2="899" y2="37" stroke="#1E293B" stroke-width="1"/>
+  <text x="24" y="24" fill="#94A3B8" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="600">
+    SYSTEM_TELEMETRY // WHOAMI.JSON
+  </text>
+  <text x="772" y="24" fill="#34D399" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">
+    [VERIFIED_BUILD]
+  </text>
+  
+  <text x="28" y="74" fill="#38BDF8" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700">CURRENT_ROLE</text>
+  <text x="158" y="74" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">::</text>
+  <text x="184" y="74" fill="#E2E8F0" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13">Software Engineering &amp; Full-Stack Intern @ Gravitech Group</text>
+  <text x="28" y="104" fill="#34D399" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700">GRAD_THESIS</text>
+  <text x="158" y="104" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">::</text>
+  <text x="184" y="104" fill="#E2E8F0" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13">AEGis — Static Security Analysis CLI (Python / Pyright / SAST)</text>
+  <text x="28" y="134" fill="#818CF8" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700">PRODUCTION</text>
+  <text x="158" y="134" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">::</text>
+  <text x="184" y="134" fill="#E2E8F0" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13">Dar Taibah Multi-Tenant SaaS (Next.js + Postgres, 200+ users)</text>
+  <text x="28" y="164" fill="#F59E0B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700">HARDWARE_LAB</text>
+  <text x="158" y="164" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">::</text>
+  <text x="184" y="164" fill="#E2E8F0" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13">ESP32-S3 / C6 · RS485 Modbus RTU · LoRa · Custom KiCad PCBs</text>
+  <text x="28" y="194" fill="#F472B6" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700">COMPETITIVE</text>
+  <text x="158" y="194" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">::</text>
+  <text x="184" y="194" fill="#E2E8F0" font-family="'Inter', 'Segoe UI', sans-serif" font-size="13">1st Runner-Up NCSA CTF 2026 · Top 20 NTU Hackathon · Super AI S5</text>
+</svg>
