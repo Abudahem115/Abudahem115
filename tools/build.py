@@ -261,6 +261,7 @@ def hero():
     s.defs.append(
         f"""
 <clipPath id="frame"><rect width="{W}" height="{H}" rx="28"/></clipPath>
+<clipPath id="logoClip"><rect x="48" y="40" width="48" height="48" rx="14"/></clipPath>
 <radialGradient id="gTopLeft" cx="0.18" cy="0.05" r="0.75"><stop offset="0" stop-color="#3f3f46" stop-opacity="0.55"/>
  <stop offset="0.5" stop-color="#18181b" stop-opacity="0.30"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
 <radialGradient id="gBottom" cx="0.62" cy="1.05" r="0.55"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
@@ -321,8 +322,13 @@ def hero():
         s.add("</g>")
 
     # Top bar
-    s.add(f'<rect x="48" y="40" width="48" height="48" rx="14" fill="{WHITE}"/>')
-    s.text(72, 72, "AM", "X7", 22, INK, anchor="middle")
+    logo_uri, _ = img_uri(os.path.join(MEDIA, "batman-logo.jpg"), 96, 96, fmt="WEBP", q=90)
+    s.add(
+        f'<g clip-path="url(#logoClip)">'
+        f'<image href="{logo_uri}" x="48" y="40" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>'
+        f'</g>'
+        f'<rect x="48" y="40" width="48" height="48" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.22"/>'
+    )
     s.text(112, 61, "ABUDAHEM115", "M5", 15, WHITE, spacing=3)
     s.text(112, 82, "abudahem.me", "M5", 13, GRAY_LIGHT)
     s.add(
