@@ -593,7 +593,7 @@ def cta():
 # ---------------------------------------------------------------- content
 
 PRODUCTS = [
-    ("aegis", "AEGis", os.path.join(MEDIA, "aegis-cover.jpg"),
+    ("aegis", "AEGis", os.path.join(MEDIA, "upload-1790673714629-Screenshot_2026-09-29_162035.png"),
      "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
      ["Python", "Pyright", "SAST"], "View on GitHub", WHITE),
     ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1781432982199-Generative_AI_Tools__4_.png"),
