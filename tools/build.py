@@ -596,10 +596,10 @@ PRODUCTS = [
     ("aegis", "AEGis", os.path.join(MEDIA, "upload-1790673714629-Screenshot_2026-09-29_162035.png"),
      "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
      ["Python", "Pyright", "SAST"], "View on GitHub", WHITE),
-    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1781432982199-Generative_AI_Tools__4_.png"),
+    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "Screenshot 2026-12-04 172911.png"),
      "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
      ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
-    ("pond", "Smart Pond", os.path.join(MEDIA, "1778567664553.jpg"),
+    ("pond", "Smart Pond", os.path.join(MEDIA, "e5cda0a5-376b-4229-a898-14cd3df6eadd.jpg"),
      "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
      ["ESP32-S", "MQTT", "Blynk", "RS485", "HMI", "C++"], "View Repository", GRAY_LIGHT),
 ]
