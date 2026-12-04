@@ -599,7 +599,7 @@ PRODUCTS = [
     ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1782206936926-Screenshot_2026-06-23_162836.png"),
      "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
      ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
-    ("pond", "Smart Pond", os.path.join(MEDIA, "upload-1782206130174-diagram_fish_pond.png"),
+    ("pond", "Smart Pond", os.path.join(MEDIA, "1778567664553.jpg"),
      "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
      ["ESP32-S", "Modbus", "C++"], "View Repository", GRAY_LIGHT),
 ]
