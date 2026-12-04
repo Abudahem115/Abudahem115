@@ -386,8 +386,8 @@ def hero():
     # Intro
     for j, ln in enumerate(
         [
-            "CS student & Full-Stack Intern shipping production web apps,",
-            "Modbus/ESP32 hardware networks, and static security analyzers.",
+            "Turning complex ideas into production software and hardware —",
+            "from cloud dashboards and edge AI to industrial telemetry.",
         ]
     ):
         s.text(56, 374 + j * 30, ln, "G4", 20, GRAY_LIGHT)
