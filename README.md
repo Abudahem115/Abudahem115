@@ -1,4 +1,4 @@
-<a href="https://abudahem.me"><img src="assets/hero.svg" width="100%" alt="Abdulrahman Majae: I design and build Full-Stack Web Apps, Embedded AIoT Systems, Static Security Tools, and Edge AI & Mobile Apps."></a>
+<a href="https://abudahem.me"><img src="assets/hero.svg" width="100%" alt="Abdulrahman Majae: I design and build Full-Stack Web Apps, Embedded IoT Systems, Static Security Tools, and Edge AI & Mobile Apps."></a>
 
 <p align="center">
 <a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-site.svg"><img src="assets/light/l-site.svg" height="34" alt="Website"></picture></a>
@@ -8,7 +8,7 @@
 <a href="https://abudahem.me/#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/l-contact.svg"><img src="assets/light/l-contact.svg" height="34" alt="Contact"></picture></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/now.svg"><img src="assets/light/now.svg" width="100%" alt="Now: Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus AIoT systems."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/now.svg"><img src="assets/light/now.svg" width="100%" alt="Now: Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus IoT systems."></picture>
 <br><br>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s01.svg"><img src="assets/light/s01.svg" width="100%" alt="Systems I've built"></picture>
