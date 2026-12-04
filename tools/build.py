@@ -596,7 +596,7 @@ PRODUCTS = [
     ("aegis", "AEGis", os.path.join(MEDIA, "aegis-cover.jpg"),
      "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
      ["Python", "Pyright", "SAST"], "View on GitHub", WHITE),
-    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "dartaibah-cover.jpg"),
+    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1781432982199-Generative_AI_Tools__4_.png"),
      "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
      ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
     ("pond", "Smart Pond", os.path.join(MEDIA, "1778567664553.jpg"),
