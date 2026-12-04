@@ -593,15 +593,15 @@ def cta():
 # ---------------------------------------------------------------- content
 
 PRODUCTS = [
-    ("aegis", "AEGis", os.path.join(MEDIA, "upload-1782381745058-SAFE_TRIP_AI.png"),
+    ("aegis", "AEGis", os.path.join(MEDIA, "aegis-cover.jpg"),
      "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
      ["Python", "Pyright", "SAST"], "View on GitHub", WHITE),
-    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1782206936926-Screenshot_2026-06-23_162836.png"),
+    ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "dartaibah-cover.jpg"),
      "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
      ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
     ("pond", "Smart Pond", os.path.join(MEDIA, "1778567664553.jpg"),
      "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
-     ["ESP32-S", "Modbus", "MQTT", "Blynk", "RS485", "Samkoon", "C++"], "View Repository", GRAY_LIGHT),
+     ["ESP32-S", "MQTT", "Blynk", "RS485", "HMI", "C++"], "View Repository", GRAY_LIGHT),
 ]
 
 SERVICES = [
