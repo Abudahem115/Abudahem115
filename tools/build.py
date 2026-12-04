@@ -1,9 +1,8 @@
 """Builds every graphic in Abudahem115's GitHub profile README.
 
-Each SVG is self-contained: fonts (Geist, GeistMono, Oxanium) are subsetted and
-embedded as WOFF data URIs, and images are inlined via Pillow, so nothing breaks
-when GitHub proxies the file. Run: .venv/Scripts/python.exe tools/build.py
-Outputs go to assets/dark and assets/light (hero.svg and cta.svg are shared).
+Monochrome Black - Gray - White edition with embedded Geist / GeistMono / Oxanium
+WOFF fonts and transparent-cutout Batman hero visual.
+Run: .venv/Scripts/python.exe tools/build.py
 """
 
 import base64
@@ -25,38 +24,40 @@ TOOLS = os.path.join(ROOT, "tools")
 MEDIA = os.path.join(TOOLS, "media")
 OUT = os.path.join(ROOT, "assets")
 
-# Victor Studios palette
-ORANGE = "#ff6a00"
-INK = "#0b0c10"
-CREAM = "#f7f0dc"
-INDIGO = "#2a1b72"
-INDIGO_DEEP = "#1e1670"
-PINK = "#f472b6"
-VIOLET = "#a855f7"
-CYAN = "#22d3ee"
+# Monochrome Black - Gray - White palette
+WHITE = "#ffffff"
+SILVER = "#e4e4e7"
+GRAY_LIGHT = "#a1a1aa"
+GRAY_MID = "#71717a"
+GRAY_DARK = "#27272a"
+INK = "#09090b"
 
 THEMES = {
     "dark": dict(
-        bg="#0e0f14",
-        card="#13141b",
-        card2="#181a23",
-        line="rgba(255,255,255,0.09)",
-        text="#f7f0dc",
-        muted="#9aa0ad",
-        chip="#1d1f2a",
-        chiptext="#d9dbe2",
-        tile="#1b1d27",
+        bg="#09090b",
+        card="#111114",
+        card2="#18181b",
+        line="rgba(255,255,255,0.11)",
+        text="#ffffff",
+        muted="#a1a1aa",
+        chip="#1f1f23",
+        chiptext="#e4e4e7",
+        tile="#18181b",
+        accent="#ffffff",
+        on_accent="#09090b",
     ),
     "light": dict(
-        bg="#fbf8f1",
+        bg="#fafafa",
         card="#ffffff",
-        card2="#f6f1e4",
-        line="rgba(11,12,16,0.10)",
-        text="#0b0c10",
-        muted="#5d6270",
-        chip="#f2ecdd",
-        chiptext="#2a2d36",
-        tile="#f4efe3",
+        card2="#f4f4f5",
+        line="rgba(9,9,11,0.12)",
+        text="#09090b",
+        muted="#52525b",
+        chip="#e4e4e7",
+        chiptext="#18181b",
+        tile="#f4f4f5",
+        accent="#09090b",
+        on_accent="#ffffff",
     ),
 }
 
@@ -163,11 +164,12 @@ def save(svg, *path):
 # ---------------------------------------------------------------- images & icons
 
 
-def img_uri(path, w, h=None, crop=None, fmt="JPEG", q=82, cover=True):
+def img_uri(path, w, h=None, crop=None, fmt="JPEG", q=82, cover=True, cutout_black=False):
     im = Image.open(path)
-    im = im.convert("RGBA" if fmt in ("PNG", "WEBP") else "RGB")
+    im = im.convert("RGBA" if (fmt in ("PNG", "WEBP") or cutout_black) else "RGB")
     if crop:
-        im = im.crop(crop)
+        iw, ih = im.size
+        im = im.crop((round(iw * crop[0]), round(ih * crop[1]), round(iw * crop[2]), round(ih * crop[3])))
     if h:
         if cover:
             sc = max(w / im.width, h / im.height)
@@ -178,6 +180,21 @@ def img_uri(path, w, h=None, crop=None, fmt="JPEG", q=82, cover=True):
             im.thumbnail((w, h), Image.LANCZOS)
     else:
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+
+    if cutout_black:
+        px = im.getdata()
+        new_px = []
+        for r, g, b, a in px:
+            lum = max(r, g, b)
+            if lum < 18:
+                new_px.append((r, g, b, 0))
+            elif lum < 45:
+                alpha = int((lum - 18) / (45 - 18) * 255)
+                new_px.append((r, g, b, alpha))
+            else:
+                new_px.append((r, g, b, a))
+        im.putdata(new_px)
+
     buf = io.BytesIO()
     im.save(buf, fmt, quality=q, method=6) if fmt == "WEBP" else im.save(buf, fmt, quality=q, optimize=True)
     mime = {"JPEG": "jpeg", "PNG": "png", "WEBP": "webp"}[fmt]
@@ -244,16 +261,15 @@ def hero():
     s.defs.append(
         f"""
 <clipPath id="frame"><rect width="{W}" height="{H}" rx="28"/></clipPath>
-<clipPath id="portraitClip"><rect x="850" y="95" width="380" height="465" rx="28"/></clipPath>
-<radialGradient id="gIndigo" cx="0.22" cy="0.05" r="0.75"><stop offset="0" stop-color="#3b22b8" stop-opacity="0.95"/>
- <stop offset="0.45" stop-color="{INDIGO_DEEP}" stop-opacity="0.55"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
-<radialGradient id="gOrange" cx="0.62" cy="1.05" r="0.55"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.75"/>
- <stop offset="0.5" stop-color="#b8430a" stop-opacity="0.25"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
-<radialGradient id="gHalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.55"/>
- <stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/></radialGradient>
-<linearGradient id="gName" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.55" stop-color="{PINK}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
+<radialGradient id="gTopLeft" cx="0.18" cy="0.05" r="0.75"><stop offset="0" stop-color="#3f3f46" stop-opacity="0.55"/>
+ <stop offset="0.5" stop-color="#18181b" stop-opacity="0.30"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gBottom" cx="0.62" cy="1.05" r="0.55"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+ <stop offset="0.5" stop-color="#52525b" stop-opacity="0.10"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="gHalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+ <stop offset="0.55" stop-color="#71717a" stop-opacity="0.08"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient>
+<linearGradient id="gName" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d4d4d8"/><stop offset="1" stop-color="#71717a"/></linearGradient>
 <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.045"/></pattern>
-<linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fadeBottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0.76" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="photoMask"><rect width="{W}" height="{H}" fill="url(#fadeBottom)"/></mask>"""
     )
     s.css.append(
@@ -268,57 +284,65 @@ def hero():
     )
     s.add('<g clip-path="url(#frame)">')
     s.add(f'<rect width="{W}" height="{H}" fill="{INK}"/><rect width="{W}" height="{H}" fill="url(#grid)"/>')
-    s.add(f'<rect width="{W}" height="{H}" fill="url(#gIndigo)"/><rect width="{W}" height="{H}" fill="url(#gOrange)"/>')
+    s.add(f'<rect width="{W}" height="{H}" fill="url(#gTopLeft)"/><rect width="{W}" height="{H}" fill="url(#gBottom)"/>')
 
-    # Portrait photo with halo & bottom fade
-    s.add(f'<circle cx="1040" cy="330" r="260" fill="url(#gHalo)"/>')
-    uri, _ = img_uri(os.path.join(MEDIA, "profile-formal.jpeg"), 380, 465, fmt="WEBP", q=84)
+    # Batman cutout portrait with silver halo & bottom fade
+    s.add(f'<circle cx="1030" cy="315" r="265" fill="url(#gHalo)"/>')
+    uri, _ = img_uri(
+        os.path.join(MEDIA, "batman.jpg"),
+        420,
+        475,
+        crop=(0.05, 0.20, 0.95, 0.90),
+        fmt="WEBP",
+        q=88,
+        cutout_black=True,
+    )
     s.add(
-        f'<g clip-path="url(#portraitClip)" mask="url(#photoMask)">'
-        f'<image href="{uri}" x="850" y="95" width="380" height="465" preserveAspectRatio="xMidYMin slice"/>'
+        f'<g mask="url(#photoMask)">'
+        f'<image href="{uri}" x="820" y="85" width="420" height="475" preserveAspectRatio="xMidYMin meet"/>'
         f'</g>'
     )
 
-    # Floating chips around the photo
+    # Floating chips around Batman
     chips = [
-        ("Next.js", "nextdotjs", 775, 190, 0),
+        ("Next.js", "nextdotjs", 765, 190, 0),
         ("Flutter", "flutter", 1125, 150, 1.5),
-        ("Python", "python", 790, 400, 3),
-        ("n8n", "n8n", 1120, 455, 4.5),
+        ("Python", "python", 780, 405, 3),
+        ("n8n", "n8n", 1125, 455, 4.5),
     ]
     for label, ic, x, y, d in chips:
         w = text_width(label, "geist", 600, 17) + 58
         s.add(
             f'<g class="float" style="animation-delay:-{d}s">'
-            f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.22"/>'
-            + icon(ic, x + 16, y + 12, 20, CREAM)
+            f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#09090b" fill-opacity="0.82" stroke="#ffffff" stroke-opacity="0.22"/>'
+            + icon(ic, x + 16, y + 12, 20, WHITE)
         )
-        s.text(x + 44, y + 28, label, "G6", 17, CREAM)
+        s.text(x + 44, y + 28, label, "G6", 17, WHITE)
         s.add("</g>")
 
     # Top bar
-    s.add(f'<rect x="48" y="40" width="48" height="48" rx="14" fill="{ORANGE}"/>')
-    s.text(72, 72, "AM", "X7", 22, "#ffffff", anchor="middle")
-    s.text(112, 61, "ABUDAHEM115", "M5", 15, CREAM, spacing=3)
-    s.text(112, 82, "abudahem.me", "M5", 13, "#b9b3c9")
+    s.add(f'<rect x="48" y="40" width="48" height="48" rx="14" fill="{WHITE}"/>')
+    s.text(72, 72, "AM", "X7", 22, INK, anchor="middle")
+    s.text(112, 61, "ABUDAHEM115", "M5", 15, WHITE, spacing=3)
+    s.text(112, 82, "abudahem.me", "M5", 13, GRAY_LIGHT)
     s.add(
-        f'<g><rect x="936" y="44" width="296" height="40" rx="20" fill="#000" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.15"/>'
-        f'<circle cx="960" cy="64" r="5" fill="#25d366"/><circle class="pulse" cx="960" cy="64" r="5" fill="#25d366"/></g>'
+        f'<g><rect x="936" y="44" width="296" height="40" rx="20" fill="#18181b" fill-opacity="0.85" stroke="#ffffff" stroke-opacity="0.18"/>'
+        f'<circle cx="960" cy="64" r="5" fill="{WHITE}"/><circle class="pulse" cx="960" cy="64" r="5" fill="{WHITE}"/></g>'
     )
-    s.text(976, 69, "Available for opportunities", "G5", 15, CREAM)
+    s.text(976, 69, "Available for opportunities", "G5", 15, WHITE)
 
     # Headline
     s.add('<g class="up" style="animation-delay:.1s">')
-    s.text(56, 158, "FULL-STACK · AIOT · SECURITY", "M5", 15, ORANGE, spacing=3)
+    s.text(56, 158, "FULL-STACK · AIOT · SECURITY", "M5", 15, GRAY_LIGHT, spacing=3)
     s.add('</g><g class="up" style="animation-delay:.25s">')
-    s.text(52, 258, "Meet", "G8", 92, CREAM, spacing=-3)
+    s.text(52, 258, "Meet", "G8", 92, WHITE, spacing=-3)
     mx = 52 + text_width("Meet ", "geist", 800, 92, -3)
     s.text(mx, 258, "Abudahem", "G8", 92, "url(#gName)", spacing=-3)
     s.add("</g>")
 
     # Typewriter line
     prefix = "I design & build "
-    s.text(56, 322, prefix, "G5", 32, "#d6d2e4")
+    s.text(56, 322, prefix, "G5", 32, SILVER)
     px = 56 + text_width(prefix, "geist", 500, 32)
     phrases = ["Full-Stack Web Apps", "Embedded AIoT Systems", "Static Security Tools", "Edge AI & Mobile Apps"]
     period, slot = 16, 4
@@ -344,11 +368,11 @@ def hero():
             f'<animate attributeName="width" values="{vv}" keyTimes="{kt}" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/></rect></clipPath>'
         )
         s.add(f'<g clip-path="url(#tw{i})">')
-        s.text(px, 322, ph, "G6", 32, ORANGE)
+        s.text(px, 322, ph, "G6", 32, WHITE)
         s.add("</g>")
         cx = ";".join(f"{px + v + 3:.1f}" for v in vals)
         s.add(
-            f'<rect x="-20" y="296" width="3" height="34" fill="{ORANGE}" opacity="0">'
+            f'<rect x="-20" y="296" width="3" height="34" fill="{WHITE}" opacity="0">'
             f'<animate attributeName="x" values="{cx}" keyTimes="{kt}" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/>'
             f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;{t_del / period:.4f};{t_del / period + 0.001:.4f};1" calcMode="discrete" dur="{period}s" begin="{i * slot}s" repeatCount="indefinite"/></rect>'
         )
@@ -360,19 +384,19 @@ def hero():
             "Modbus/ESP32 hardware networks, and static security analyzers.",
         ]
     ):
-        s.text(56, 374 + j * 30, ln, "G4", 20, "#b9b3c9")
+        s.text(56, 374 + j * 30, ln, "G4", 20, GRAY_LIGHT)
 
     # Stats
     stats = [("20+", "REPOS"), ("200+", "SAAS USERS"), ("#2", "NCSA CTF"), ("4", "LANGUAGES")]
     for k, (n, lab) in enumerate(stats):
         x = 56 + k * 168
         s.add(f'<g class="up" style="animation-delay:{.5 + k * .12:.2f}s">')
-        s.add(f'<rect x="{x}" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>')
-        s.text(x + 18, 488, n, "X7", 34, CREAM)
-        s.text(x + 18, 512, lab, "M5", 11, "#b9b3c9", spacing=1.5)
+        s.add(f'<rect x="{x}" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14"/>')
+        s.text(x + 18, 488, n, "X7", 34, WHITE)
+        s.text(x + 18, 512, lab, "M5", 11, GRAY_LIGHT, spacing=1.5)
         s.add("</g>")
     s.add("</g>")
-    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>')
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.14"/>')
     return s
 
 
@@ -383,9 +407,9 @@ def section(t, num, label, title, note):
     W, H = 1280, 116
     s = Svg(W, H)
     s.defs.append(
-        f'<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.35" stop-color="{ORANGE}" stop-opacity="0.25"/><stop offset="1" stop-color="{ORANGE}" stop-opacity="0"/></linearGradient>'
+        f'<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="{t["accent"]}"/><stop offset="0.35" stop-color="{t["accent"]}" stop-opacity="0.25"/><stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></linearGradient>'
     )
-    s.text(4, 34, f"{num} / {label}", "M5", 15, ORANGE, spacing=3)
+    s.text(4, 34, f"{num} / {label}", "M5", 15, t["muted"], spacing=3)
     s.text(0, 86, title, "G8", 44, t["text"], spacing=-1)
     s.text(W - 4, 86, note, "G4", 18, t["muted"], anchor="end")
     s.add(f'<rect x="0" y="108" width="{W}" height="2" fill="url(#ln)"/>')
@@ -413,13 +437,13 @@ def product_card(t, name, img, tagline, chips, url_label, accent):
     uri, _ = img_uri(img, 618, 464, fmt="WEBP", q=82)
     s.add(f'<g clip-path="url(#cf)"><image href="{uri}" x="0" y="0" width="{W}" height="309" preserveAspectRatio="xMidYMid slice"/></g>')
     s.add(f'<rect x="0" y="309" width="{W}" height="1" fill="{t["line"]}"/>')
-    s.add(f'<rect x="28" y="336" width="8" height="30" rx="4" fill="{accent}"/>')
+    s.add(f'<rect x="28" y="336" width="8" height="30" rx="4" fill="{t["accent"]}"/>')
     s.text(48, 362, name, "X7", 32, t["text"], spacing=1)
     for j, ln in enumerate(wrap(tagline, "geist", 400, 17, W - 56)[:3]):
         s.text(28, 398 + j * 25, ln, "G4", 17, t["muted"])
     chip_row(s, t, 28, 470, chips)
-    s.text(28, 532, url_label, "G6", 17, ORANGE)
-    s.add(f'<path d="M{W - 50} 520 l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="{ORANGE}" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+    s.text(28, 532, url_label, "G6", 17, t["text"])
+    s.add(f'<path d="M{W - 50} 520 l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="{t["text"]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
     return s
 
 
@@ -431,18 +455,18 @@ def service_card(t, title, desc, icons_list, foot):
     for ic in icons_list:
         s.add(f'<rect x="{x}" y="26" width="52" height="52" rx="14" fill="{t["tile"]}" stroke="{t["line"]}"/>')
         if ic == "shield":
-            s.add(raw_icon(SHIELD_ICON, x + 14, 40, 24, ORANGE))
+            s.add(raw_icon(SHIELD_ICON, x + 14, 40, 24, t["text"]))
         elif ic == "cpu":
-            s.add(raw_icon(CPU_ICON, x + 14, 40, 24, ORANGE))
+            s.add(raw_icon(CPU_ICON, x + 14, 40, 24, t["text"]))
         else:
-            s.add(icon(ic, x + 14, 40, 24, ORANGE))
+            s.add(icon(ic, x + 14, 40, 24, t["text"]))
         x += 62
     s.text(26, 116, title, "G6", 22, t["text"])
     for j, ln in enumerate(wrap(desc, "geist", 400, 16, W - 52)[:2]):
         s.text(26, 146 + j * 23, ln, "G4", 16, t["muted"])
     s.add(f'<rect x="26" y="188" width="{W - 52}" height="1" fill="{t["line"]}"/>')
-    s.text(26, 216, foot, "M5", 13, ORANGE, spacing=1)
-    s.add(f'<path d="M{W - 42} 202 l9 0 m0 0 l0 9 m0 -9 l-11 11" stroke="{ORANGE}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    s.text(26, 216, foot, "M5", 13, t["text"], spacing=1)
+    s.add(f'<path d="M{W - 42} 202 l9 0 m0 0 l0 9 m0 -9 l-11 11" stroke="{t["text"]}" stroke-width="2" fill="none" stroke-linecap="round"/>')
     return s
 
 
@@ -463,15 +487,15 @@ def pill(t, label, ic):
     s = Svg(w, 46)
     s.add(f'<rect x="0.5" y="0.5" width="{w - 1}" height="45" rx="23" fill="{t["card"]}" stroke="{t["line"]}"/>')
     if ic == "globe":
-        s.add(raw_icon(GLOBE, 18, 13, 20, ORANGE))
+        s.add(raw_icon(GLOBE, 18, 13, 20, t["text"]))
     elif ic == "github":
-        s.add(raw_icon(GITHUB_ICON, 18, 13, 20, ORANGE))
+        s.add(raw_icon(GITHUB_ICON, 18, 13, 20, t["text"]))
     elif ic == "doc":
-        s.add(raw_icon(DOC_ICON, 18, 13, 20, ORANGE))
+        s.add(raw_icon(DOC_ICON, 18, 13, 20, t["text"]))
     elif ic == "mail":
-        s.add(raw_icon(MAIL_ICON, 18, 13, 20, ORANGE))
+        s.add(raw_icon(MAIL_ICON, 18, 13, 20, t["text"]))
     else:
-        s.add(icon(ic, 18, 13, 20, ORANGE))
+        s.add(icon(ic, 18, 13, 20, t["text"]))
     s.text(46, 29, label, "G6", 16, t["text"])
     return s
 
@@ -484,9 +508,9 @@ def now_strip(t):
         '@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}'
     )
     s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="38" fill="{t["card"]}" stroke="{t["line"]}"/>')
-    s.add(f'<rect x="14" y="14" width="96" height="48" rx="24" fill="{ORANGE}"/>')
-    s.text(62, 44, "NOW", "M5", 16, "#ffffff", anchor="middle", spacing=3)
-    s.add(f'<circle cx="140" cy="38" r="5" fill="#25d366"/><circle class="pulse" cx="140" cy="38" r="5" fill="#25d366"/>')
+    s.add(f'<rect x="14" y="14" width="96" height="48" rx="24" fill="{t["accent"]}"/>')
+    s.text(62, 44, "NOW", "M5", 16, t["on_accent"], anchor="middle", spacing=3)
+    s.add(f'<circle cx="140" cy="38" r="5" fill="{t["text"]}"/><circle class="pulse" cx="140" cy="38" r="5" fill="{t["text"]}"/>')
     msg = "Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus AIoT systems."
     s.text(160, 44, msg, "G5", 18, t["text"])
     return s
@@ -537,26 +561,26 @@ def cta():
     s = Svg(W, H)
     s.defs.append(
         f"""<clipPath id="cc"><rect width="{W}" height="{H}" rx="28"/></clipPath>
-<radialGradient id="ca" cx="0.15" cy="0" r="0.8"><stop offset="0" stop-color="#3b22b8" stop-opacity="0.9"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
-<radialGradient id="cb" cx="0.85" cy="1.1" r="0.7"><stop offset="0" stop-color="{ORANGE}" stop-opacity="0.8"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="ca" cx="0.15" cy="0" r="0.8"><stop offset="0" stop-color="#3f3f46" stop-opacity="0.55"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
+<radialGradient id="cb" cx="0.85" cy="1.1" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>
 <pattern id="cg" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity="0.045"/></pattern>
-<linearGradient id="cn" x1="0" x2="1"><stop offset="0" stop-color="{ORANGE}"/><stop offset="0.55" stop-color="{PINK}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>"""
+<linearGradient id="cn" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d4d4d8"/><stop offset="1" stop-color="#71717a"/></linearGradient>"""
     )
     s.css.append('.sh{animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}')
     s.add(
         f'<g clip-path="url(#cc)"><rect width="{W}" height="{H}" fill="{INK}"/><rect width="{W}" height="{H}" fill="url(#cg)"/>'
         f'<rect width="{W}" height="{H}" fill="url(#ca)"/><rect width="{W}" height="{H}" fill="url(#cb)"/></g>'
     )
-    s.text(64, 92, "HAVE A PROJECT OR ROLE IN MIND?", "M5", 16, ORANGE, spacing=3)
-    s.text(60, 168, "Let's build it", "G8", 72, CREAM, spacing=-2)
+    s.text(64, 92, "HAVE A PROJECT OR ROLE IN MIND?", "M5", 16, GRAY_LIGHT, spacing=3)
+    s.text(60, 168, "Let's build it", "G8", 72, WHITE, spacing=-2)
     s.text(60 + text_width("Let's build it ", "geist", 800, 72, -2), 168, "together.", "G8", 72, "url(#cn)", spacing=-2)
-    s.text(64, 222, "Full-stack web apps, embedded AIoT systems, and security tooling.", "G4", 20, "#c9c3d8")
+    s.text(64, 222, "Full-stack web apps, embedded AIoT systems, and security tooling.", "G4", 20, GRAY_LIGHT)
     bx, by = 960, 196
-    s.add(f'<g class="sh"><rect x="{bx}" y="{by}" width="256" height="60" rx="30" fill="{ORANGE}"/>')
-    s.text(bx + 34, by + 38, "Get in touch", "G6", 21, "#ffffff")
-    s.add(f'<path d="M{bx + 206} {by + 24} l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>')
-    s.text(1216, 92, "abudahem.me", "M5", 15, "#c9c3d8", anchor="end")
-    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#fff" stroke-opacity="0.1"/>')
+    s.add(f'<g class="sh"><rect x="{bx}" y="{by}" width="256" height="60" rx="30" fill="{WHITE}"/>')
+    s.text(bx + 34, by + 38, "Get in touch", "G6", 21, INK)
+    s.add(f'<path d="M{bx + 206} {by + 24} l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>')
+    s.text(1216, 92, "abudahem.me", "M5", 15, GRAY_LIGHT, anchor="end")
+    s.add(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="28" fill="none" stroke="#fff" stroke-opacity="0.14"/>')
     return s
 
 
@@ -565,13 +589,13 @@ def cta():
 PRODUCTS = [
     ("aegis", "AEGis", os.path.join(MEDIA, "upload-1782381745058-SAFE_TRIP_AI.png"),
      "Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code.",
-     ["Python", "Pyright", "SAST"], "View on GitHub", "#4ade80"),
+     ["Python", "Pyright", "SAST"], "View on GitHub", WHITE),
     ("dartaibah", "Dar Taibah", os.path.join(MEDIA, "upload-1782206936926-Screenshot_2026-06-23_162836.png"),
      "Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD.",
-     ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", "#3b82f6"),
+     ["Next.js", "Postgres", "Docker"], "Visit abudahem.me", SILVER),
     ("pond", "Smart Pond", os.path.join(MEDIA, "upload-1782206130174-diagram_fish_pond.png"),
      "ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI.",
-     ["ESP32-S", "Modbus", "C++"], "View Repository", PINK),
+     ["ESP32-S", "Modbus", "C++"], "View Repository", GRAY_LIGHT),
 ]
 
 SERVICES = [
