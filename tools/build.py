@@ -517,7 +517,7 @@ def now_strip(t):
     s.add(f'<rect x="14" y="14" width="96" height="48" rx="24" fill="{t["accent"]}"/>')
     s.text(62, 44, "NOW", "M5", 16, t["on_accent"], anchor="middle", spacing=3)
     s.add(f'<circle cx="140" cy="38" r="5" fill="{t["text"]}"/><circle class="pulse" cx="140" cy="38" r="5" fill="{t["text"]}"/>')
-    msg = "Interning @ Gravitech Group · Building AEGis SAST CLI & ESP32 Modbus AIoT systems."
+    msg = "Interning @ Gravitech Group · Full-Stack Dev"
     s.text(160, 44, msg, "G5", 18, t["text"])
     return s
 
