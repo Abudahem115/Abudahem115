@@ -1,75 +1,92 @@
-<svg width="960" height="270" viewBox="0 0 960 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560">
   <defs>
-    <linearGradient id="heroBg" x1="0" y1="0" x2="960" y2="270" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090D16"/>
-      <stop offset="50%" stop-color="#111827"/>
-      <stop offset="100%" stop-color="#1A103D"/>
-    </linearGradient>
-    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(810 55) rotate(135) scale(260)">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    <clipPath id="frame"><rect width="1280" height="560" rx="28"/></clipPath>
+    <radialGradient id="gIndigo" cx="0.22" cy="0.05" r="0.75">
+      <stop offset="0" stop-color="#3b22b8" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#1e1670" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0b0c10" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 240) rotate(-35) scale(240)">
-      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    <radialGradient id="gOrange" cx="0.62" cy="1.05" r="0.55">
+      <stop offset="0" stop-color="#ff6a00" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#b8430a" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#0b0c10" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="topBar" x1="0" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#818CF8"/>
-      <stop offset="100%" stop-color="#34D399"/>
+    <radialGradient id="gHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff6a00" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#ff6a00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gName" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff6a00"/>
+      <stop offset="0.55" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#a855f7"/>
     </linearGradient>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#94A3B8" fill-opacity="0.14"/>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.045"/>
     </pattern>
+    <clipPath id="tw0"><rect x="310" y="290" height="44" width="0"><animate attributeName="width" values="0.0;17.6;35.2;52.8;70.4;88.0;105.6;123.2;140.8;158.4;176.0;193.6;211.2;228.8;246.4;264.0;281.6;299.2;316.8;334.4;334.4;334.4;316.8;299.2;281.6;264.0;246.4;228.8;211.2;193.6;176.0;158.4;140.8;123.2;105.6;88.0;70.4;52.8;35.2;17.6;0.0;0.0" keyTimes="0.0000;0.0053;0.0105;0.0158;0.0211;0.0263;0.0316;0.0368;0.0421;0.0474;0.0526;0.0579;0.0632;0.0684;0.0737;0.0789;0.0842;0.0895;0.0947;0.1000;0.1875;0.1875;0.1895;0.1914;0.1934;0.1954;0.1974;0.1993;0.2013;0.2033;0.2053;0.2072;0.2092;0.2112;0.2132;0.2151;0.2171;0.2191;0.2211;0.2230;0.2250;1.0000" calcMode="discrete" dur="16s" begin="0s" repeatCount="indefinite"/></rect></clipPath><clipPath id="tw1"><rect x="310" y="290" height="44" width="0"><animate attributeName="width" values="0.0;17.6;35.2;52.8;70.4;88.0;105.6;123.2;140.8;158.4;176.0;193.6;211.2;228.8;246.4;264.0;281.6;299.2;316.8;334.4;352.0;369.6;369.6;369.6;352.0;334.4;316.8;299.2;281.6;264.0;246.4;228.8;211.2;193.6;176.0;158.4;140.8;123.2;105.6;88.0;70.4;52.8;35.2;17.6;0.0;0.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="4s" repeatCount="indefinite"/></rect></clipPath><clipPath id="tw2"><rect x="310" y="290" height="44" width="0"><animate attributeName="width" values="0.0;17.6;35.2;52.8;70.4;88.0;105.6;123.2;140.8;158.4;176.0;193.6;211.2;228.8;246.4;264.0;281.6;299.2;316.8;334.4;352.0;369.6;369.6;369.6;352.0;334.4;316.8;299.2;281.6;264.0;246.4;228.8;211.2;193.6;176.0;158.4;140.8;123.2;105.6;88.0;70.4;52.8;35.2;17.6;0.0;0.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="8s" repeatCount="indefinite"/></rect></clipPath><clipPath id="tw3"><rect x="310" y="290" height="44" width="0"><animate attributeName="width" values="0.0;17.6;35.2;52.8;70.4;88.0;105.6;123.2;140.8;158.4;176.0;193.6;211.2;228.8;246.4;264.0;281.6;299.2;316.8;334.4;352.0;369.6;369.6;369.6;352.0;334.4;316.8;299.2;281.6;264.0;246.4;228.8;211.2;193.6;176.0;158.4;140.8;123.2;105.6;88.0;70.4;52.8;35.2;17.6;0.0;0.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="12s" repeatCount="indefinite"/></rect></clipPath>
+    <style>
+      .up{opacity:0;animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+      @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+      .float{animation:float 6s ease-in-out infinite}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+      .pulse{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+    </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="959" height="269" rx="18" fill="url(#heroBg)" stroke="#262B3D"/>
-  <rect x="0.5" y="0.5" width="959" height="269" rx="18" fill="url(#dots)"/>
-  <rect x="0.5" y="0.5" width="959" height="269" rx="18" fill="url(#glow1)"/>
-  <rect x="0.5" y="0.5" width="959" height="269" rx="18" fill="url(#glow2)"/>
-  <rect x="32" y="0.5" width="896" height="3" rx="1.5" fill="url(#topBar)"/>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="560" fill="#0b0c10"/>
+    <rect width="1280" height="560" fill="url(#grid)"/>
+    <rect width="1280" height="560" fill="url(#gIndigo)"/>
+    <rect width="1280" height="560" fill="url(#gOrange)"/>
 
-  <!-- Top eyebrow -->
-  <rect x="36" y="28" width="250" height="26" rx="13" fill="#0F172A" stroke="#26314A"/>
-  <circle cx="52" cy="41" r="4" fill="#34D399">
-    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
-  </circle>
-  <text x="64" y="45" fill="#CBD5E1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">
-    ABUDAHEM115 · BANGKOK, TH
-  </text>
+    <!-- Right-side Halo + System HUD Core Graphic -->
+    <circle cx="1015" cy="300" r="240" fill="url(#gHalo)"/>
+    <g transform="translate(885, 175)">
+      <rect x="0" y="0" width="260" height="215" rx="20" fill="#0b0c10" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.14"/>
+      <circle cx="22" cy="22" r="5" fill="#ef4444"/>
+      <circle cx="38" cy="22" r="5" fill="#f59e0b"/>
+      <circle cx="54" cy="22" r="5" fill="#22c55e"/>
+      <text x="72" y="26" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#9aa0ad">sys.telemetry</text>
+      <line x1="0" y1="42" x2="260" y2="42" stroke="#ffffff" stroke-opacity="0.08"/>
+      <text x="18" y="70" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#ff6a00">$ whoami</text>
+      <text x="18" y="92" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#f7f0dc">abudahem115 · CS @ YRU</text>
+      <text x="18" y="120" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#ff6a00">$ role --current</text>
+      <text x="18" y="142" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#f7f0dc">Intern @ Gravitech Group</text>
+      <text x="18" y="170" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#ff6a00">$ focus</text>
+      <text x="18" y="192" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#4ade80">Web · ESP32 · AEGis SAST</text>
+    </g>
 
-  <text x="924" y="45" text-anchor="end" fill="#64748B" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">
-    CS @ YRU · INTERN @ GRAVITECH
-  </text>
+    <g class="float" style="animation-delay:-0.0s"><rect x="825" y="165" width="133" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/><path transform="translate(841 177) scale(0.8333)" d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z" fill="#f7f0dc"/><text x="869" y="193" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f7f0dc">Next.js</text></g><g class="float" style="animation-delay:-1.5s"><rect x="1105" y="130" width="133" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/><path transform="translate(1121 142) scale(0.8333)" d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z" fill="#f7f0dc"/><text x="1149" y="158" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f7f0dc">Flutter</text></g><g class="float" style="animation-delay:-3.0s"><rect x="835" y="390" width="123" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/><path transform="translate(851 402) scale(0.8333)" d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z" fill="#f7f0dc"/><text x="879" y="418" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f7f0dc">Python</text></g><g class="float" style="animation-delay:-4.5s"><rect x="1110" y="425" width="93" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/><path transform="translate(1126 437) scale(0.8333)" d="M21.4737 5.6842c-1.1772 0-2.1663.8051-2.4468 1.8947h-2.8955c-1.235 0-2.289.893-2.492 2.111l-.1038.623a1.263 1.263 0 0 1-1.246 1.0555H11.289c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947s-2.1663.8051-2.4467 1.8947H4.973c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947C1.1311 9.4737 0 10.6047 0 12s1.131 2.5263 2.5263 2.5263c1.1772 0 2.1663-.8051 2.4468-1.8947h1.4223c.2804 1.0896 1.2696 1.8947 2.4467 1.8947 1.1772 0 2.1663-.8051 2.4468-1.8947h1.0008a1.263 1.263 0 0 1 1.2459 1.0555l.1038.623c.203 1.218 1.257 2.111 2.492 2.111h.3692c.2804 1.0895 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263c-1.1772 0-2.1664.805-2.4468 1.8947h-.3692a1.263 1.263 0 0 1-1.246-1.0555l-.1037-.623A2.52 2.52 0 0 0 13.9607 12a2.52 2.52 0 0 0 .821-1.4794l.1038-.623a1.263 1.263 0 0 1 1.2459-1.0555h2.8955c.2805 1.0896 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263m0 1.2632a1.263 1.263 0 0 1 1.2631 1.2631 1.263 1.263 0 0 1-1.2631 1.2632 1.263 1.263 0 0 1-1.2632-1.2632 1.263 1.263 0 0 1 1.2632-1.2631M2.5263 10.7368A1.263 1.263 0 0 1 3.7895 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 1.2632 12a1.263 1.263 0 0 1 1.2631-1.2632m6.3158 0A1.263 1.263 0 0 1 10.1053 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 7.579 12a1.263 1.263 0 0 1 1.2632-1.2632m10.1053 3.7895a1.263 1.263 0 0 1 1.2631 1.2632 1.263 1.263 0 0 1-1.2631 1.2631 1.263 1.263 0 0 1-1.2632-1.2631 1.263 1.263 0 0 1 1.2632-1.2632" fill="#f7f0dc"/><text x="1154" y="453" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f7f0dc">n8n</text></g>
 
-  <!-- Main Headline -->
-  <text x="36" y="108" fill="#F8FAFC" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">
-    Abdulrahman Majae
-  </text>
-  <text x="36" y="144" fill="#CBD5E1" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="500">
-    I design and ship <tspan fill="#38BDF8" font-weight="700">Full-Stack Web Apps</tspan>, <tspan fill="#34D399" font-weight="700">Embedded AIoT</tspan> &amp; <tspan fill="#818CF8" font-weight="700">Static Security Systems</tspan>.
-  </text>
+    <!-- Top bar -->
+    <rect x="48" y="40" width="48" height="48" rx="14" fill="#ff6a00"/>
+    <text x="72" y="71" text-anchor="middle" font-family="'Oxanium', 'Inter', 'Segoe UI', sans-serif" font-size="22" font-weight="800" fill="#ffffff">AM</text>
+    <text x="112" y="61" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="3" fill="#f7f0dc">ABUDAHEM115</text>
+    <text x="112" y="82" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#b9b3c9">abudahem.me</text>
 
-  <!-- Stat Pills -->
-  <g transform="translate(36, 178)">
-    <rect x="0" y="0" width="166" height="56" rx="12" fill="#0F172A" fill-opacity="0.85" stroke="#26314A"/>
-    <text x="16" y="24" fill="#38BDF8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="800">20+ Repos</text>
-    <text x="16" y="43" fill="#94A3B8" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">OPEN SOURCE &amp; LABS</text>
+    <rect x="936" y="44" width="296" height="40" rx="20" fill="#000" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.15"/>
+    <circle cx="960" cy="64" r="5" fill="#25d366"/>
+    <circle class="pulse" cx="960" cy="64" r="5" fill="#25d366"/>
+    <text x="976" y="69" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#f7f0dc">Available for opportunities</text>
 
-    <rect x="180" y="0" width="182" height="56" rx="12" fill="#0F172A" fill-opacity="0.85" stroke="#26314A"/>
-    <text x="196" y="24" fill="#34D399" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="800">200+ Users</text>
-    <text x="196" y="43" fill="#94A3B8" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">PRODUCTION SAAS</text>
+    <!-- Headline -->
+    <g class="up" style="animation-delay:.1s">
+      <text x="56" y="158" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="500" letter-spacing="3" fill="#ff6a00">FULL-STACK · AIOT · SECURITY</text>
+    </g>
+    <g class="up" style="animation-delay:.25s">
+      <text x="52" y="256" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="88" font-weight="800" letter-spacing="-3" fill="#f7f0dc">Meet <tspan fill="url(#gName)">Abudahem</tspan></text>
+    </g>
 
-    <rect x="376" y="0" width="196" height="56" rx="12" fill="#0F172A" fill-opacity="0.85" stroke="#26314A"/>
-    <text x="392" y="24" fill="#818CF8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="800">NCSA CTF #2</text>
-    <text x="392" y="43" fill="#94A3B8" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">SECURITY &amp; HACKATHONS</text>
+    <!-- Typewriter -->
+    <text x="56" y="322" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="500" fill="#d6d2e4">I design &amp; build </text>
+    <g clip-path="url(#tw0)"><text x="310" y="322" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#ff6a00">Full-Stack Web Apps</text></g><rect x="-20" y="296" width="3" height="34" fill="#ff6a00" opacity="0"><animate attributeName="x" values="314.0;331.6;349.2;366.8;384.4;402.0;419.6;437.2;454.8;472.4;490.0;507.6;525.2;542.8;560.4;578.0;595.6;613.2;630.8;648.4;648.4;648.4;630.8;613.2;595.6;578.0;560.4;542.8;525.2;507.6;490.0;472.4;454.8;437.2;419.6;402.0;384.4;366.8;349.2;331.6;314.0;314.0" keyTimes="0.0000;0.0053;0.0105;0.0158;0.0211;0.0263;0.0316;0.0368;0.0421;0.0474;0.0526;0.0579;0.0632;0.0684;0.0737;0.0789;0.0842;0.0895;0.0947;0.1000;0.1875;0.1875;0.1895;0.1914;0.1934;0.1954;0.1974;0.1993;0.2013;0.2033;0.2053;0.2072;0.2092;0.2112;0.2132;0.2151;0.2171;0.2191;0.2211;0.2230;0.2250;1.0000" calcMode="discrete" dur="16s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.2250;0.2260;1" calcMode="discrete" dur="16s" begin="0s" repeatCount="indefinite"/></rect><g clip-path="url(#tw1)"><text x="310" y="322" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#ff6a00">Embedded AIoT Systems</text></g><rect x="-20" y="296" width="3" height="34" fill="#ff6a00" opacity="0"><animate attributeName="x" values="314.0;331.6;349.2;366.8;384.4;402.0;419.6;437.2;454.8;472.4;490.0;507.6;525.2;542.8;560.4;578.0;595.6;613.2;630.8;648.4;666.0;683.6;683.6;683.6;666.0;648.4;630.8;613.2;595.6;578.0;560.4;542.8;525.2;507.6;490.0;472.4;454.8;437.2;419.6;402.0;384.4;366.8;349.2;331.6;314.0;314.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.2250;0.2260;1" calcMode="discrete" dur="16s" begin="4s" repeatCount="indefinite"/></rect><g clip-path="url(#tw2)"><text x="310" y="322" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#ff6a00">Static Security Tools</text></g><rect x="-20" y="296" width="3" height="34" fill="#ff6a00" opacity="0"><animate attributeName="x" values="314.0;331.6;349.2;366.8;384.4;402.0;419.6;437.2;454.8;472.4;490.0;507.6;525.2;542.8;560.4;578.0;595.6;613.2;630.8;648.4;666.0;683.6;683.6;683.6;666.0;648.4;630.8;613.2;595.6;578.0;560.4;542.8;525.2;507.6;490.0;472.4;454.8;437.2;419.6;402.0;384.4;366.8;349.2;331.6;314.0;314.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.2250;0.2260;1" calcMode="discrete" dur="16s" begin="8s" repeatCount="indefinite"/></rect><g clip-path="url(#tw3)"><text x="310" y="322" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#ff6a00">Edge AI &amp; Mobile Apps</text></g><rect x="-20" y="296" width="3" height="34" fill="#ff6a00" opacity="0"><animate attributeName="x" values="314.0;331.6;349.2;366.8;384.4;402.0;419.6;437.2;454.8;472.4;490.0;507.6;525.2;542.8;560.4;578.0;595.6;613.2;630.8;648.4;666.0;683.6;683.6;683.6;666.0;648.4;630.8;613.2;595.6;578.0;560.4;542.8;525.2;507.6;490.0;472.4;454.8;437.2;419.6;402.0;384.4;366.8;349.2;331.6;314.0;314.0" keyTimes="0.0000;0.0048;0.0095;0.0143;0.0190;0.0238;0.0286;0.0333;0.0381;0.0429;0.0476;0.0524;0.0571;0.0619;0.0667;0.0714;0.0762;0.0810;0.0857;0.0905;0.0952;0.1000;0.1875;0.1875;0.1893;0.1911;0.1929;0.1946;0.1964;0.1982;0.2000;0.2018;0.2036;0.2054;0.2071;0.2089;0.2107;0.2125;0.2143;0.2161;0.2179;0.2196;0.2214;0.2232;0.2250;1.0000" calcMode="discrete" dur="16s" begin="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.2250;0.2260;1" calcMode="discrete" dur="16s" begin="12s" repeatCount="indefinite"/></rect>
 
-    <rect x="586" y="0" width="170" height="56" rx="12" fill="#0F172A" fill-opacity="0.85" stroke="#26314A"/>
-    <text x="602" y="24" fill="#F59E0B" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="800">4 Languages</text>
-    <text x="602" y="43" fill="#94A3B8" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">AR · TH · EN · MS</text>
+    <!-- Intro -->
+    <text x="56" y="374" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#b9b3c9">CS student &amp; Full-Stack Intern shipping production web apps,</text>
+    <text x="56" y="404" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#b9b3c9">Modbus/ESP32 hardware networks, and static security analyzers.</text>
 
-    <rect x="770" y="0" width="118" height="56" rx="12" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-opacity="0.5"/>
-    <text x="829" y="25" text-anchor="middle" fill="#38BDF8" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">abudahem.me</text>
-    <text x="829" y="43" text-anchor="middle" fill="#CBD5E1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">PORTFOLIO →</text>
+    <g class="up" style="animation-delay:0.50s"><rect x="56" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/><text x="74" y="488" font-family="'Oxanium', 'Inter', 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#f7f0dc">20+</text><text x="74" y="512" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="1.5" fill="#b9b3c9">REPOS</text></g><g class="up" style="animation-delay:0.62s"><rect x="224" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/><text x="242" y="488" font-family="'Oxanium', 'Inter', 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#f7f0dc">200+</text><text x="242" y="512" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="1.5" fill="#b9b3c9">SAAS USERS</text></g><g class="up" style="animation-delay:0.74s"><rect x="392" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/><text x="410" y="488" font-family="'Oxanium', 'Inter', 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#f7f0dc">#2</text><text x="410" y="512" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="1.5" fill="#b9b3c9">NCSA CTF</text></g><g class="up" style="animation-delay:0.86s"><rect x="560" y="446" width="152" height="80" rx="16" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/><text x="578" y="488" font-family="'Oxanium', 'Inter', 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#f7f0dc">4</text><text x="578" y="512" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="1.5" fill="#b9b3c9">LANGUAGES</text></g>
   </g>
+  <rect x="0.5" y="0.5" width="1279" height="559" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
 </svg>

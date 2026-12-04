@@ -1,20 +1,38 @@
-<svg width="960" height="118" viewBox="0 0 960 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300">
   <defs>
-    <linearGradient id="ctaBg" x1="0" y1="0" x2="960" y2="118" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="50%" stop-color="#1E1B4B"/>
-      <stop offset="100%" stop-color="#0F172A"/>
+    <clipPath id="cc"><rect width="1280" height="300" rx="28"/></clipPath>
+    <radialGradient id="ca" cx="0.15" cy="0" r="0.8">
+      <stop offset="0" stop-color="#3b22b8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0b0c10" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cb" cx="0.85" cy="1.1" r="0.7">
+      <stop offset="0" stop-color="#ff6a00" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#0b0c10" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="cg" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity="0.045"/>
+    </pattern>
+    <linearGradient id="cn" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff6a00"/>
+      <stop offset="0.55" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#a855f7"/>
     </linearGradient>
+    <style>.sh{animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}</style>
   </defs>
-  <rect x="0.5" y="0.5" width="959" height="117" rx="16" fill="url(#ctaBg)" stroke="#312E81"/>
-  <text x="36" y="50" fill="#F8FAFC" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="800">
-    Have a system, product, or security problem to solve?
-  </text>
-  <text x="36" y="80" fill="#CBD5E1" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5">
-    Open to Software Engineering, Full-Stack &amp; Embedded AIoT roles — let's build something reliable.
-  </text>
-  <rect x="726" y="34" width="198" height="48" rx="24" fill="#38BDF8"/>
-  <text x="825" y="63" text-anchor="middle" fill="#090D16" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700">
-    abudahem.me →
-  </text>
+  <g clip-path="url(#cc)">
+    <rect width="1280" height="300" fill="#0b0c10"/>
+    <rect width="1280" height="300" fill="url(#cg)"/>
+    <rect width="1280" height="300" fill="url(#ca)"/>
+    <rect width="1280" height="300" fill="url(#cb)"/>
+  </g>
+  <text x="64" y="92" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="3" fill="#ff6a00">HAVE A PROJECT OR ROLE IN MIND?</text>
+  <text x="60" y="168" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#f7f0dc">Let&apos;s build it <tspan fill="url(#cn)">together.</tspan></text>
+  <text x="64" y="222" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#c9c3d8">Full-stack web apps, embedded AIoT systems, and security tooling.</text>
+  <g class="sh">
+    <rect x="960" y="196" width="256" height="60" rx="30" fill="#ff6a00"/>
+    <text x="994" y="234" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#ffffff">Get in touch</text>
+    <path d="M1166 220 l12 0 m0 0 l0 12 m0 -12 l-14 14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="1216" y="92" text-anchor="end" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#c9c3d8">abudahem.me</text>
+  <rect x="0.5" y="0.5" width="1279" height="299" rx="28" fill="none" stroke="#fff" stroke-opacity="0.1"/>
 </svg>
