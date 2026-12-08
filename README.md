@@ -15,7 +15,7 @@
 
 <p align="center">
 <a href="https://github.com/Abudahem115"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-aegis.svg"><img src="assets/light/p-aegis.svg" width="32%" alt="AEGis: Static security analysis CLI detecting CWE vulnerabilities in AI-generated & human code."></picture></a>
-<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-dartaibah.svg"><img src="assets/light/p-dartaibah.svg" width="32%" alt="Dar Taibah: Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD."></picture></a>
+<a href="https://github.com/Abudahem115/Halaqat-Management-System"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-dartaibah.svg"><img src="assets/light/p-dartaibah.svg" width="32%" alt="Dar Taibah: Production educational SaaS serving 200+ active users with RBAC, NextAuth & Coolify CI/CD."></picture></a>
 <a href="https://github.com/Abudahem115/RS485-ESP32-MultiSensor-smart-fish-pond"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-pond.svg"><img src="assets/light/p-pond.svg" width="32%" alt="Smart Pond: ESP32-S RS485 master/slave network monitoring DO, pH, NH4 & turbidity with HMI."></picture></a>
 </p>
 <br>
