@@ -611,9 +611,10 @@ SERVICES = [
 ]
 
 WORK = [
-    ("rs485", "RS485-Sensor-Network", "MODBUS RTU", os.path.join(MEDIA, "upload-1782204182702-Screenshot_2026-06-23_154219.png")),
-    ("face", "Employee-face-attendance", "EDGE AI VISION", os.path.join(MEDIA, "upload-1782199597431-Face_Recognition_Attendance_System.png")),
-    ("flutter", "doctor_appointment_flutter", "MOBILE APP", os.path.join(MEDIA, "upload-1782210535161-Screenshot_2026-06-23_172713.png")),
+    ("safetrip", "SAFE TRIP AI", "SUPER AI · 2025", os.path.join(MEDIA, "upload-1782381745058-SAFE_TRIP_AI.png")),
+    ("ncsa", "NCSA CTF Boot Camp", "2ND PLACE · 2026", os.path.join(MEDIA, "ncsa-ctf.jpg")),
+    ("ntu", "NTU Hackathon", "TOP 20 · 2026", os.path.join(MEDIA, "ntu-hackathon.jpg")),
+    ("kub", "KUB Chain AI Arcade", "TOP 30 · 2026", os.path.join(MEDIA, "kub-arcade.jpg")),
 ]
 
 PILLS = [
@@ -634,7 +635,7 @@ def main():
         for key, label, title, note in [
             ("01", "FLAGSHIP", "Systems I've built", "Security, SaaS & Embedded IoT"),
             ("02", "CAPABILITIES", "What I build", "From firmware to cloud deployment"),
-            ("03", "REPOSITORIES", "Selected open source", "Pinned projects on GitHub"),
+            ("03", "RECOGNITION", "Hackathons & Certificates", "Awards, competitions & credentials"),
             ("04", "STACK", "Tools I ship with", "Web, Mobile, Embedded, AI & Infra"),
             ("05", "ACTIVITY", "Building in public", "Updated daily by GitHub Actions"),
         ]:
