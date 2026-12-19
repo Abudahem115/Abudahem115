@@ -32,11 +32,11 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s03.svg"><img src="assets/light/s03.svg" width="100%" alt="Hackathons & Certificates"></picture>
 
 <p align="center">
-<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-safetrip.svg"><img src="assets/light/w-safetrip.svg" width="48%" alt="SAFE TRIP AI — Honorable Mention: Super AI Engineer Season 5 (2025)"></picture></a>
-<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-ncsa.svg"><img src="assets/light/w-ncsa.svg" width="48%" alt="NCSA CTF Boot Camp — 1st Runner-Up (2026)"></picture></a>
+<a href="https://abudahem.me/#achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-safetrip.svg"><img src="assets/light/w-safetrip.svg" width="48%" alt="SAFE TRIP AI — Honorable Mention: Super AI Engineer Season 5 (2025)"></picture></a>
+<a href="https://abudahem.me/#achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-ncsa.svg"><img src="assets/light/w-ncsa.svg" width="48%" alt="NCSA CTF Boot Camp — 1st Runner-Up (2026)"></picture></a>
 <br>
-<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-ntu.svg"><img src="assets/light/w-ntu.svg" width="48%" alt="NTU Hackathon — Honorable Mention Top 20 (2026)"></picture></a>
-<a href="https://abudahem.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-kub.svg"><img src="assets/light/w-kub.svg" width="48%" alt="KUB Chain AI Arcade — Top 30 Finalist (2026)"></picture></a>
+<a href="https://abudahem.me/#achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-ntu.svg"><img src="assets/light/w-ntu.svg" width="48%" alt="NTU Hackathon — Honorable Mention Top 20 (2026)"></picture></a>
+<a href="https://abudahem.me/#achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/w-kub.svg"><img src="assets/light/w-kub.svg" width="48%" alt="KUB Chain AI Arcade — Top 30 Finalist (2026)"></picture></a>
 </p>
 <br>
 
